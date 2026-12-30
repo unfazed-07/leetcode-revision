@@ -1,6 +1,11 @@
 # Revise on LeetCode: 30 Dec 2026
 
-Solved today: 3 · Still due: 16 · Streak: 1 day(s) · Tracked: 19
+Solved today: 3 · Still due: 16 · Streak: 1 day(s) · Tracked: 21
+
+## Revision health
+
+🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜⬜⬜⬜ 60%
+On schedule: 43% · Consistency: 100% (1 of last 1 day(s))
 
 ## Start here
 
@@ -27,11 +32,16 @@ Solved today: 3 · Still due: 16 · Streak: 1 day(s) · Tracked: 19
 - [ ] [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) · Linked List · review 1
 - [ ] [226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/) · Trees · review 1
 
+## New from NeetCode, due tomorrow
+
+- [ ] [543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) · Trees · review 1
+- [ ] [110. Balanced Binary Tree](https://leetcode.com/problems/balanced-binary-tree/) · Trees · review 1
+
 ## Coming up
 
 | Date | Newly due |
 |---|---|
-| Thu 31 Dec | 0 |
+| Thu 31 Dec | 2 |
 | Fri 01 Jan | 0 |
 | Sat 02 Jan | 3 |
 | Sun 03 Jan | 0 |

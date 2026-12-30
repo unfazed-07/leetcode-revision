@@ -170,6 +170,24 @@
    "stage": 0,
    "due": "2026-12-30",
    "last_ts": 0
+  },
+  "diameter-of-binary-tree": {
+   "title": "Diameter of Binary Tree",
+   "num": 543,
+   "topic": "Trees",
+   "solved": "2026-12-30",
+   "stage": 0,
+   "due": "2026-12-31",
+   "last_ts": 0
+  },
+  "balanced-binary-tree": {
+   "title": "Balanced Binary Tree",
+   "num": 110,
+   "topic": "Trees",
+   "solved": "2026-12-30",
+   "stage": 0,
+   "due": "2026-12-31",
+   "last_ts": 0
   }
  },
  "history": [
