@@ -1,6 +1,6 @@
 """Draw today's plan as a dashboard on a dedicated Notion page. Does nothing until both settings exist."""
 import json, os, time, urllib.request
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import revise
@@ -73,6 +73,16 @@ def week(done, today, offset):
     return len(hits), len(set(hits))
 
 
+def status_line(cfg, now=None):
+    """When the page was last drawn, plus a link to run the planner by hand."""
+    tz = timezone(timedelta(minutes=cfg["timezone_offset_minutes"]))
+    now = now or datetime.now(tz)
+    repo = os.environ.get("GITHUB_REPOSITORY", "unfazed-07/leetcode-revision")
+    return block("paragraph", text(f"🕒 Last updated: {now:%d %b, %H:%M}   ·   "),
+                 text("🔄 Refresh now", f"https://github.com/{repo}/actions/workflows/revise.yml", bold=True),
+                 text(" (then press Run workflow)"))
+
+
 def build(state, cfg):
     today = date.fromisoformat(state["plan"]["date"])
     now = today.isoformat()
@@ -138,7 +148,7 @@ def build(state, cfg):
               milestone("Problems at 30+ day gap",
                         sum(p["stage"] >= 4 for p in problems.values()), [1, 5, 10, 25, 50, 100])]
 
-    blocks = [block("heading_2", text(f"Revise on LeetCode: {today:%d %b %Y}")), cards,
+    blocks = [block("heading_2", text(f"Revise on LeetCode: {today:%d %b %Y}")), status_line(cfg), cards,
               block("divider"), columns(left, right), block("divider")]
     for title, slugs in (("Rest of the queue", rest[:40]),
                          ("Also solved today", [s for s in done_today if s not in picked]),
