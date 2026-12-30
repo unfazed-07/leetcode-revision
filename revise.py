@@ -45,7 +45,7 @@ def leetcode_recent(username):
     return subs
 
 
-def update(state, solved, recent, mapping, cfg, today, tz):
+def update(state, solved, recent, mapping, cfg, today, tz, lookup=None):
     problems = state.setdefault("problems", {})
     history = state.setdefault("history", [])
     gaps = cfg["intervals_days"]
@@ -70,13 +70,27 @@ def update(state, solved, recent, mapping, cfg, today, tz):
 
     # Only accepted LeetCode submissions count. Solving on or after the due date moves the problem
     # to a longer gap. Solving early restarts the current gap without lengthening it.
+    # A problem first solved on LeetCode is tracked like a new NeetCode solve.
+    by_slug = {info["slug"]: info for info in mapping.values()}
     for sub in sorted(recent, key=lambda s: int(s["timestamp"])):
-        p = problems.get(sub["titleSlug"])
+        slug = sub["titleSlug"]
+        p = problems.get(slug)
         ts = int(sub["timestamp"])
-        if not p or ts <= p["last_ts"]:
-            continue
         day = datetime.fromtimestamp(ts, tz).date()
-        if day.isoformat() < p["solved"]:
+        if not p:
+            info = day.isoformat() >= since and (by_slug.get(slug) or (lookup and lookup(slug)))
+            if info:
+                problems[slug] = {
+                    "title": info["title"], "num": info["num"], "topic": info["topic"],
+                    "solved": day.isoformat(), "stage": 0, "last_ts": ts, "source": "leetcode",
+                    "due": (day + timedelta(days=gaps[0])).isoformat()}
+                if info.get("difficulty"):
+                    problems[slug]["difficulty"] = info["difficulty"]
+            continue
+        if ts <= p["last_ts"] or day.isoformat() < p["solved"]:
+            continue
+        if p.get("source") == "leetcode" and day.isoformat() == p["solved"]:
+            p["last_ts"] = ts  # resubmitting on the first day is not a revision
             continue
         p["last_ts"] = ts
         if day.isoformat() >= p["due"]:
@@ -98,13 +112,13 @@ def update(state, solved, recent, mapping, cfg, today, tz):
     picked = [s for s in picked if s in problems]
     order = due_order(problems, now, gaps)
     if not picked:
-        # One spot goes to the newest first-time review, so fresh solves don't wait behind old ones.
-        since = (today - timedelta(days=2)).isoformat()
-        fresh = [s for s in order if problems[s]["stage"] == 0 and problems[s]["solved"] >= since]
-        if fresh:
-            picked = [max(fresh, key=lambda s: problems[s]["solved"])]
-    due = [s for s in order if s not in picked]
-    picked += due[:max(0, cfg["problems_per_day"] - len(picked))]
+        picked = order[:cfg["problems_per_day"]]
+        # Keep one spot for the oldest backlog, so it still shrinks on busy days.
+        backlog = [s for s in order if days_late(problems[s], now) > 1]
+        if picked and backlog and not set(picked) & set(backlog):
+            picked[-1] = backlog[0]
+    else:
+        picked += [s for s in order if s not in picked][:max(0, cfg["problems_per_day"] - len(picked))]
     state["plan"] = {"date": now, "slugs": picked}
     # How much there was to do today, so a day with nothing due is never held against you.
     load = state.setdefault("load", {})
@@ -134,22 +148,50 @@ def spread(problems, today, cap):
             days.setdefault(p["due"], []).append(p)
 
 
-def due_order(problems, now, gaps):
-    """Due problems, most urgent first: days late compared with the problem's current gap.
+def days_late(p, now):
+    return (date.fromisoformat(now) - date.fromisoformat(p["due"])).days
 
-    Ties go to the shorter gap (weaker memory), then the older NeetCode solve.
+
+def due_order(problems, now, gaps):
+    """Due problems in the order to solve them.
+
+    First, reviews that can still be done on time (due today or yesterday): yesterday's new
+    solves, then other last chances, then harder ones. After them, the overdue backlog by days late compared with the current gap.
     """
     def urgency(slug):
         p = problems[slug]
         gap = gaps[min(p["stage"], len(gaps) - 1)]
-        late = (date.fromisoformat(now) - date.fromisoformat(p["due"])).days
-        return (-late / gap, gap, p["solved"], p["num"])
+        late = days_late(p, now)
+        level = LEVEL_WEIGHT.get(p.get("difficulty"), 2)
+        if late <= 1:
+            # A new solve's last on-time day is its due date, not the day after.
+            fresh = p["stage"] == 0 and late == 0
+            return (0, not fresh, -late, -level, gap, p["solved"], p["num"])
+        return (1, -late / gap, gap, -level, p["solved"], p["num"])
 
     return sorted((s for s, p in problems.items() if p["due"] <= now), key=urgency)
 
 
 def when(p):
     return "learned, no more repeats" if p["due"] == RETIRED else f"next on {date.fromisoformat(p['due']):%d %b}"
+
+
+def leetcode_question(slug):
+    """Details of a problem missing from mapping.json, or None (retried on the next run)."""
+    query = ("query($slug:String!){question(titleSlug:$slug)"
+             "{questionFrontendId title difficulty topicTags{name}}}")
+    body = json.dumps({"query": query, "variables": {"slug": slug}}).encode()
+    req = urllib.request.Request("https://leetcode.com/graphql", body, {
+        "Content-Type": "application/json", "User-Agent": "Mozilla/5.0",
+        "Referer": "https://leetcode.com"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            q = json.load(res)["data"]["question"]
+        tags = q["topicTags"]
+        return {"title": q["title"], "num": int(q["questionFrontendId"]), "difficulty": q["difficulty"],
+                "topic": tags[0]["name"] if tags else "LeetCode"}
+    except Exception as error:
+        print(f"Could not look up {slug}: {error}")
 
 
 def fill_difficulty(problems, limit=10):
@@ -287,7 +329,7 @@ def render(state, unmapped, cfg, today):
     sections = [("Start here", picked),
                 ("Then continue in this order", due[:40]),
                 ("Also solved today", [s for s in done if s not in picked]),
-                ("New from NeetCode, due tomorrow", new[:15]),
+                ("Newly solved, due tomorrow", new[:15]),
                 ("Ahead of schedule (optional)", ahead)]
     for title, slugs in sections:
         if slugs:
@@ -320,7 +362,8 @@ def main():
     solved = neetcode_solved(a.neetcode, tz)
     recent = json.loads(Path(a.recent).read_text()) if a.recent else leetcode_recent(cfg["leetcode_username"])
 
-    unmapped = update(state, solved, recent, load(ROOT / "mapping.json", {}), cfg, today, tz)
+    unmapped = update(state, solved, recent, load(ROOT / "mapping.json", {}), cfg, today, tz,
+                      None if a.recent else leetcode_question)
     if not a.recent:
         fill_difficulty(state["problems"])
     (out / "progress.json").write_text(json.dumps(state, indent=1) + "\n")

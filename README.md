@@ -26,15 +26,15 @@ The list refreshes about every hour (GitHub can run late). Press **Run workflow*
 
 ## Rules
 
-- NeetCode only supplies the list of problems. All revision happens on **LeetCode**.
+- New problems come from NeetCode, or from a first-time accepted solve on LeetCode. All revision
+  happens on **LeetCode**.
 - Only accepted LeetCode submissions count.
-- First revision is due 1 day after the NeetCode solve. Each on-time solve moves the next one
+- First revision is due 1 day after the first solve. Each on-time solve moves the next one
   3, 7, 14, 30, then 60 days out (60 repeats).
 - Solving early restarts the current gap without lengthening it.
 - Solve 1, 5 or all of them. **Start here** holds `problems_per_day` suggestions; **Then continue in this order**
-  lists the rest. Just work from the top: problems are ranked by how late they are compared with
-  their current gap. One **Start here** spot goes to your newest NeetCode
-  solve (from the last 2 days). One solve keeps the streak.
+  lists the rest. Just work from the top: reviews that can still be done on time come first, then
+  the overdue backlog. **Start here** keeps one spot for the backlog. One solve keeps the streak.
 - **Ahead of schedule** offers the next few if you want more.
 - Change the daily load or gaps in `config.json`.
 

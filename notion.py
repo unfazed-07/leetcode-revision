@@ -189,7 +189,7 @@ def build(state, cfg, progress_id=None):
               block("divider"), columns(left, right), block("divider")]
     for title, slugs in (("Rest of the queue", rest[:40]),
                          ("Also solved today", [s for s in done_today if s not in picked]),
-                         ("New from NeetCode, due tomorrow", new[:40]),
+                         ("Newly solved, due tomorrow", new[:40]),
                          ("Ahead of schedule (optional)", ahead)):
         if slugs:
             total = len(rest) if title == "Rest of the queue" else len(slugs)
