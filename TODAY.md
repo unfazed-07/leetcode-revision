@@ -1,13 +1,13 @@
 # Revise on LeetCode: 30 Dec 2026
 
-Solved today: 4 · Still due: 15 · Streak: 1 day(s) · Tracked: 21
+Solved today: 6 · Still due: 13 · Streak: 1 day(s) · Tracked: 21
 
 ## Revision health
 
-🟥🟥🟥🟥🟥🟥⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 34%
+🟥🟥🟥🟥🟥🟥🟥🟥⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 40%
 
 ```
-Backlog             30%  ████░░░░░░  48%
+Backlog             30%  █████░░░░░  57%
 Follow-through      25%  no data yet
 Consistency         20%  █░░░░░░░░░  14%
 New-problem pickup  15%  no data yet
@@ -22,8 +22,6 @@ Memory depth        10%  no data yet
 
 ## Then continue in this order
 
-- [ ] [128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) · Arrays & Hashing · review 1
-- [ ] [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) · Arrays & Hashing · review 1
 - [ ] [347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) · Arrays & Hashing · review 1
 - [ ] [3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) · Sliding Window · review 1
 - [ ] [11. Container With Most Water](https://leetcode.com/problems/container-with-most-water/) · Two Pointers · review 1
@@ -41,6 +39,8 @@ Memory depth        10%  no data yet
 ## Also solved today
 
 - [x] [49. Group Anagrams](https://leetcode.com/problems/group-anagrams/) · Arrays & Hashing · next on 02 Jan
+- [x] [128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) · Arrays & Hashing · next on 02 Jan
+- [x] [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) · Arrays & Hashing · next on 02 Jan
 
 ## New from NeetCode, due tomorrow
 
@@ -53,7 +53,7 @@ Memory depth        10%  no data yet
 |---|---|
 | Thu 31 Dec | 2 |
 | Fri 01 Jan | 0 |
-| Sat 02 Jan | 4 |
+| Sat 02 Jan | 6 |
 | Sun 03 Jan | 0 |
 | Mon 04 Jan | 0 |
 | Tue 05 Jan | 0 |

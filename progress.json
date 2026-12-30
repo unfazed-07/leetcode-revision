@@ -55,9 +55,9 @@
    "num": 238,
    "topic": "Arrays & Hashing",
    "solved": "2026-12-27",
-   "stage": 0,
-   "due": "2026-12-28",
-   "last_ts": 0,
+   "stage": 1,
+   "due": "2027-01-02",
+   "last_ts": 1798633179,
    "difficulty": "Medium"
   },
   "longest-consecutive-sequence": {
@@ -65,9 +65,9 @@
    "num": 128,
    "topic": "Arrays & Hashing",
    "solved": "2026-12-27",
-   "stage": 0,
-   "due": "2026-12-28",
-   "last_ts": 0,
+   "stage": 1,
+   "due": "2027-01-02",
+   "last_ts": 1798632214,
    "difficulty": "Medium"
   },
   "valid-palindrome": {
@@ -231,6 +231,14 @@
   {
    "date": "2026-12-30",
    "slug": "group-anagrams"
+  },
+  {
+   "date": "2026-12-30",
+   "slug": "longest-consecutive-sequence"
+  },
+  {
+   "date": "2026-12-30",
+   "slug": "product-of-array-except-self"
   }
  ],
  "plan": {
