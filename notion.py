@@ -181,8 +181,6 @@ def build(state, cfg, progress_id=None):
               bar_heading("🏅 Milestones", "yellow"),
               milestone("📚", "blue", "{} revisions", "Every problem you revise counts towards this.",
                         len(done), [10, 25, 50, 100, 250, 500, 1000]),
-              milestone("🔥", "orange", "{}-day streak", "Your longest run of days in a row with a revision.",
-                        best_streak(d for d, _ in done), [3, 7, 14, 30, 60, 100]),
               milestone("🧠", "purple", "{} in long-term memory",
                         "Problems you recalled 4 times on schedule, so they now wait 30+ days.",
                         sum(p["stage"] >= 4 for p in problems.values()), [1, 5, 10, 25, 50, 100])]
