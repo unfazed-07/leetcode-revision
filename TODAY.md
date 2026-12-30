@@ -4,10 +4,10 @@ Solved today: 6 · Still due: 13 · Streak: 1 day(s) · Tracked: 21
 
 ## Revision health
 
-🟥🟥🟥🟥🟥🟥🟥🟥⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 40%
+🟥🟥🟥🟥🟥🟥🟥⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 39%
 
 ```
-Backlog             30%  █████░░░░░  57%
+Backlog             30%  █████░░░░░  56%
 Follow-through      25%  no data yet
 Consistency         20%  █░░░░░░░░░  14%
 New-problem pickup  15%  no data yet
