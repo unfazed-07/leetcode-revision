@@ -1,12 +1,12 @@
 # Revise on LeetCode: 30 Dec 2026
 
-Solved today: 1 · Still due: 18 · Streak: 1 day(s) · Tracked: 19
+Solved today: 3 · Still due: 16 · Streak: 1 day(s) · Tracked: 19
 
 ## Start here
 
 - [x] [217. Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) · Arrays & Hashing · next on 02 Jan
-- [ ] [242. Valid Anagram](https://leetcode.com/problems/valid-anagram/) · Arrays & Hashing · review 1
-- [ ] [1. Two Sum](https://leetcode.com/problems/two-sum/) · Arrays & Hashing · review 1
+- [x] [242. Valid Anagram](https://leetcode.com/problems/valid-anagram/) · Arrays & Hashing · next on 02 Jan
+- [x] [1. Two Sum](https://leetcode.com/problems/two-sum/) · Arrays & Hashing · next on 02 Jan
 
 ## Also due: solve as many as you like
 
@@ -33,7 +33,7 @@ Solved today: 1 · Still due: 18 · Streak: 1 day(s) · Tracked: 19
 |---|---|
 | Thu 31 Dec | 0 |
 | Fri 01 Jan | 0 |
-| Sat 02 Jan | 1 |
+| Sat 02 Jan | 3 |
 | Sun 03 Jan | 0 |
 | Mon 04 Jan | 0 |
 | Tue 05 Jan | 0 |

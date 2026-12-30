@@ -14,18 +14,18 @@
    "num": 242,
    "topic": "Arrays & Hashing",
    "solved": "2026-12-20",
-   "stage": 0,
-   "due": "2026-12-21",
-   "last_ts": 0
+   "stage": 1,
+   "due": "2027-01-02",
+   "last_ts": 1798613045
   },
   "two-sum": {
    "title": "Two Sum",
    "num": 1,
    "topic": "Arrays & Hashing",
    "solved": "2026-12-26",
-   "stage": 0,
-   "due": "2026-12-27",
-   "last_ts": 0
+   "stage": 1,
+   "due": "2027-01-02",
+   "last_ts": 1798613277
   },
   "group-anagrams": {
    "title": "Group Anagrams",
@@ -176,6 +176,14 @@
   {
    "date": "2026-12-30",
    "slug": "contains-duplicate"
+  },
+  {
+   "date": "2026-12-30",
+   "slug": "valid-anagram"
+  },
+  {
+   "date": "2026-12-30",
+   "slug": "two-sum"
   }
  ],
  "plan": {
