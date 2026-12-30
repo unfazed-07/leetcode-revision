@@ -75,7 +75,7 @@ Do not keep your own notes there.
 | Factor | Weight | Measures |
 |---|---|---|
 | Backlog | 30% | Not yet due = 1, due today = 0.5. Overdue starts below 0.5 and hits 0 once a whole gap late. |
-| Follow-through | 25% | Reviews due in the last 7 days that were done on the due day or the next. |
+| Follow-through | 25% | Reviews due in the last 30 days that were done on the due day or the next. |
 | Consistency | 20% | Daily share of `problems_per_day` solved, over the last 7 to 14 days. Days with nothing due are skipped. |
 | New-problem pickup | 15% | New NeetCode solves revised by the next day. |
 | Memory depth | 10% | Review stages reached out of those possible by now. |

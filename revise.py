@@ -175,11 +175,11 @@ def health(state, today, cfg):
         return max(0, 0.5 * (1 - late / gaps[min(p["stage"], len(gaps) - 1)]))
     backlog = mean([on_time(p) for p in problems.values()])
 
-    # Follow-through: reviews due in the last 7 days, done on the due day or the next.
+    # Follow-through: reviews due in the last 30 days, done on the due day or the next.
     days_between = lambda a, b: (date.fromisoformat(b) - date.fromisoformat(a)).days
     hits = [int(days_between(r["due"], r["done"]) <= 1)
-            for r in state.get("reviews", []) if r["due"] >= ago(7)]
-    hits += [0 for p in problems.values() if max(since, ago(7)) <= p["due"] <= ago(2)]
+            for r in state.get("reviews", []) if r["due"] >= ago(30)]
+    hits += [0 for p in problems.values() if max(since, ago(30)) <= p["due"] <= ago(2)]
 
     # Consistency: a day is worth its share of the daily target, over 7 to 14 days.
     per_date = {}
