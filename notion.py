@@ -111,6 +111,10 @@ def build(state, cfg):
     left = [block("heading_3", text("🎯 Start here"))]
     left += [task(s) for s in picked] or [block("paragraph", text("Nothing due right now."))]
 
+    upnext, rest = queue[:8], queue[8:]
+    if upnext:
+        left += [block("divider"), block("heading_3", text("⏭️ Up next"))] + [task(s) for s in upnext]
+
     right = [block("heading_3", text("📅 Next 7 days"))]
     lines = []
     for i in range(1, 8):
@@ -136,12 +140,12 @@ def build(state, cfg):
 
     blocks = [block("heading_2", text(f"Revise on LeetCode: {today:%d %b %Y}")), cards,
               block("divider"), columns(left, right), block("divider")]
-    for title, slugs in (("Then continue in this order", queue[:40]),
+    for title, slugs in (("Rest of the queue", rest[:40]),
                          ("Also solved today", [s for s in done_today if s not in picked]),
                          ("New from NeetCode, due tomorrow", new[:40]),
                          ("Ahead of schedule (optional)", ahead)):
         if slugs:
-            total = len(queue) if slugs == queue[:40] else len(slugs)
+            total = len(rest) if title == "Rest of the queue" else len(slugs)
             blocks.append(block("toggle", text(f"{title} ({total})", bold=True),
                                 children=[task(s) for s in slugs]))
     return blocks
