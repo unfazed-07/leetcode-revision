@@ -1,13 +1,13 @@
 # Revise on LeetCode: 30 Dec 2026
 
-Solved today: 8 · Still due: 11 · Streak: 1 day(s) · Tracked: 21
+Solved today: 8 · Still due: 11 · Streak: 1 day(s) · Tracked: 22
 
 ## Revision health
 
-🟥🟥🟥🟥🟥🟥🟥🟥🟥⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 48%
+🟥🟥🟥🟥🟥🟥🟥🟥🟥⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 49%
 
 ```
-Backlog             30%  ███████░░░  70%
+Backlog             30%  ███████░░░  71%
 Follow-through      25%  no data yet
 Consistency         20%  █░░░░░░░░░  14%
 New-problem pickup  15%  no data yet
@@ -46,12 +46,13 @@ Memory depth        10%  no data yet
 
 - [ ] [543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) · Trees · review 1
 - [ ] [110. Balanced Binary Tree](https://leetcode.com/problems/balanced-binary-tree/) · Trees · review 1
+- [ ] [100. Same Tree](https://leetcode.com/problems/same-tree/) · Trees · review 1
 
 ## Coming up
 
 | Date | Newly due |
 |---|---|
-| Thu 31 Dec | 2 |
+| Thu 31 Dec | 3 |
 | Fri 01 Jan | 0 |
 | Sat 02 Jan | 3 |
 | Sun 03 Jan | 3 |

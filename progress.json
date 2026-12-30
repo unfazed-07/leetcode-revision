@@ -209,6 +209,16 @@
    "due": "2026-12-31",
    "last_ts": 0,
    "difficulty": "Easy"
+  },
+  "same-tree": {
+   "title": "Same Tree",
+   "num": 100,
+   "topic": "Trees",
+   "solved": "2026-12-30",
+   "stage": 0,
+   "due": "2026-12-31",
+   "last_ts": 0,
+   "difficulty": "Easy"
   }
  },
  "history": [
