@@ -72,8 +72,13 @@ Do not keep your own notes there.
 
 ## Revision health
 
-`70% x on schedule + 30% x consistency`
+| Factor | Weight | Measures |
+|---|---|---|
+| Backlog | 30% | Not yet due = 1, due today = 0.5. Overdue starts below 0.5 and hits 0 once a whole gap late. |
+| Follow-through | 25% | Reviews due in the last 7 days that were done on the due day or the next. |
+| Consistency | 20% | Daily share of `problems_per_day` solved, over the last 7 to 14 days. Days with nothing due are skipped. |
+| New-problem pickup | 15% | New NeetCode solves revised by the next day. |
+| Memory depth | 10% | Review stages reached out of those possible by now. |
 
-- **On schedule:** average over all problems: not yet due = 1, due today = 0.5, overdue = 0.
-- **Consistency:** share of the last 14 days with at least one solve.
-- Green from 75, yellow from 45, red below.
+A factor with no data yet is left out and the others are scaled up. Green from 85, yellow from 60,
+red below.

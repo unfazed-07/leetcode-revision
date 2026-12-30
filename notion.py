@@ -123,8 +123,8 @@ def build(state, cfg, progress_id=None):
                     if revise.RETIRED > p["due"] > now and p["solved"] < now and s not in done_today and s not in picked),
                    key=lambda s: (problems[s]["due"], problems[s]["num"]))[:5]
 
-    score, schedule, consistency, active, window = revise.health(state, today)
-    colour = "green" if score >= 75 else "yellow" if score >= 45 else "red"
+    score, factors = revise.health(state, today, cfg)
+    colour = revise.colour_of(score)
     square = {"green": "🟩", "yellow": "🟨", "red": "🟥"}[colour]
     cards = columns(
         [card("❤️", colour + "_background", "Revision health", f"{score}%",
@@ -133,7 +133,7 @@ def build(state, cfg, progress_id=None):
               f"Best: {best_streak(d for d, _ in done)}")],
         [card("✅", "blue_background", "Solved today", str(len(done_today)), f"Tracked: {len(problems)}")],
         [card("⏳", "purple_background", "Still due", str(due_count),
-              f"On schedule: {schedule}%")])
+              "Waiting for review")])
 
     left = [bar_heading("🎯 Start here", "blue")]
     left += [task(s) for s in picked] or [block("paragraph", text("Nothing due right now."))]
@@ -155,9 +155,7 @@ def build(state, cfg, progress_id=None):
     before = f"{last_solved:>3} solved · {last_days} day(s)" if has_last else "no history yet"
     right += [bar_heading("📊 Weekly report", "green"),
               panel(f"This week   {this_solved:>3} solved · {this_days} day(s)\n"
-                    f"Last week   {before}\n\n"
-                    f"Health = 70% on schedule ({schedule}%)\n"
-                    f"       + 30% consistency ({consistency}%)"),
+                    f"Last week   {before}"),
               bar_heading("🏅 Milestones", "yellow"),
               panel("\n".join(milestone(*m) for m in (
                   ("Total revisions", len(done), [10, 25, 50, 100, 250, 500, 1000]),
@@ -166,6 +164,8 @@ def build(state, cfg, progress_id=None):
                    [1, 5, 10, 25, 50, 100]))))]
 
     blocks = [header(cfg, today, progress_id), cards,
+              bar_heading("❤️ What makes up your health", colour),
+              panel("\n".join(revise.factor_lines(factors))),
               block("divider"), columns(left, right), block("divider")]
     for title, slugs in (("Rest of the queue", rest[:40]),
                          ("Also solved today", [s for s in done_today if s not in picked]),

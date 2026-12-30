@@ -48,6 +48,8 @@ def update(state, solved, recent, mapping, cfg, today, tz):
     problems = state.setdefault("problems", {})
     history = state.setdefault("history", [])
     gaps = cfg["intervals_days"]
+    since = state.setdefault("health_since", today.isoformat())
+    reviews = state.setdefault("reviews", [])
     unmapped = []
 
     for nc_slug, first in solved.items():
@@ -77,6 +79,8 @@ def update(state, solved, recent, mapping, cfg, today, tz):
             continue
         p["last_ts"] = ts
         if day.isoformat() >= p["due"]:
+            if p["due"] >= since:
+                reviews.append({"slug": sub["titleSlug"], "due": p["due"], "done": day.isoformat()})
             p["stage"] += 1
         next_due = (day + timedelta(days=gaps[min(p["stage"], len(gaps) - 1)])).isoformat()
         p["due"] = max(p["due"], next_due)
@@ -99,6 +103,10 @@ def update(state, solved, recent, mapping, cfg, today, tz):
     due = [s for s in order if s not in picked]
     picked += due[:max(0, cfg["problems_per_day"] - len(picked))]
     state["plan"] = {"date": now, "slugs": picked}
+    # How much there was to do today, so a day with nothing due is never held against you.
+    load = state.setdefault("load", {})
+    done_now = {h["slug"] for h in history if h["date"] == now}
+    load[now] = max(load.get(now, 0), len(done_now | set(order)))
     return unmapped
 
 
@@ -144,33 +152,88 @@ def streak(history, today):
     return n
 
 
-def health(state, today):
-    """(score, on_schedule, consistency, active_days, window). All shares are 0-100.
+def colour_of(score):
+    return "green" if score >= 85 else "yellow" if score >= 60 else "red"
 
-    On schedule: a problem not yet due counts 1, due today 0.5, overdue 0.
-    Consistency: days with at least one solve in the last 14 (fewer while the history is shorter).
+
+def health(state, today, cfg):
+    """(score, factors). factors is [(name, weight, share 0-100 or None if no data yet)].
+
+    A factor without data is left out and the other weights are scaled up.
     """
     problems, now = state["problems"], today.isoformat()
-    points = [1 if p["due"] > now else 0.5 if p["due"] == now else 0 for p in problems.values()]
-    schedule = 100 * sum(points) / len(points) if points else 100
-    days = {h["date"] for h in state["history"]}
-    first = date.fromisoformat(min(days)) if days else today
-    # Today joins the window once you have solved something, so a morning check is not penalised.
-    end = today if now in days or first == today else today - timedelta(days=1)
-    window = min(14, (end - first).days + 1)
-    active = sum((end - timedelta(days=i)).isoformat() in days for i in range(window))
-    consistency = 100 * active / window
-    return (round(0.7 * schedule + 0.3 * consistency), round(schedule), round(consistency),
-            active, window)
+    gaps, per_day = cfg["intervals_days"], cfg["problems_per_day"]
+    since = state.get("health_since", now)
+    ago = lambda n: (today - timedelta(days=n)).isoformat()
+    mean = lambda xs: 100 * sum(xs) / len(xs) if xs else None
+
+    # Backlog: overdue earns at most half, and nothing once it is a whole gap late.
+    def on_time(p):
+        if p["due"] > now:
+            return 1
+        late = (today - date.fromisoformat(p["due"])).days
+        return max(0, 0.5 * (1 - late / gaps[min(p["stage"], len(gaps) - 1)]))
+    backlog = mean([on_time(p) for p in problems.values()])
+
+    # Follow-through: reviews due in the last 7 days, done on the due day or the next.
+    days_between = lambda a, b: (date.fromisoformat(b) - date.fromisoformat(a)).days
+    hits = [int(days_between(r["due"], r["done"]) <= 1)
+            for r in state.get("reviews", []) if r["due"] >= ago(7)]
+    hits += [0 for p in problems.values() if max(since, ago(7)) <= p["due"] <= ago(2)]
+
+    # Consistency: a day is worth its share of the daily target, over 7 to 14 days.
+    per_date = {}
+    for h in state["history"]:
+        per_date.setdefault(h["date"], set()).add(h["slug"])
+    first = date.fromisoformat(min(per_date)) if per_date else today
+    end = today if now in per_date else today - timedelta(days=1)
+    window = max(7, min(14, (end - first).days + 1))
+    shares = []
+    for i in range(window):
+        day = (end - timedelta(days=i)).isoformat()
+        target = min(per_day, state.get("load", {}).get(day, per_day))
+        if target:
+            shares.append(min(1, len(per_date.get(day, ())) / target))
+    consistency = mean(shares)
+
+    # Pickup: new NeetCode solves revised by the next day.
+    pickup = []
+    for slug, p in problems.items():
+        if p["solved"] < max(since, ago(14)):
+            continue
+        done = min((h["date"] for h in state["history"] if h["slug"] == slug), default=None)
+        if done:
+            pickup.append(int(days_between(p["solved"], done) <= 1))
+        elif p["solved"] <= ago(2):
+            pickup.append(0)
+
+    # Depth: review stages reached against the most that could have been reached by now.
+    depth = []
+    for p in problems.values():
+        age = days_between(max(p["solved"], since), now)
+        possible = sum(sum(gaps[:i + 1]) <= age for i in range(MASTERED_STAGE))
+        if possible:
+            depth.append(min(1, p["stage"] / possible))
+
+    factors = [("Backlog", 30, backlog), ("Follow-through", 25, mean(hits)),
+               ("Consistency", 20, consistency), ("New-problem pickup", 15, mean(pickup)),
+               ("Memory depth", 10, mean(depth))]
+    known = [(w, v) for _, w, v in factors if v is not None]
+    score = round(sum(w * v for w, v in known) / sum(w for w, _ in known)) if known else 100
+    return score, [(n, w, None if v is None else round(v)) for n, w, v in factors]
 
 
-def health_lines(state, today):
-    score, schedule, consistency, active, window = health(state, today)
-    colour = "🟩" if score >= 75 else "🟨" if score >= 45 else "🟥"
+def factor_lines(factors):
+    return [f"{name:<20}{weight:>2}%  " + ("no data yet" if v is None else
+            f"{'█' * (v // 10)}{'░' * (10 - v // 10)} {v:>3}%") for name, weight, v in factors]
+
+
+def health_lines(state, today, cfg):
+    score, factors = health(state, today, cfg)
+    square = {"green": "🟩", "yellow": "🟨", "red": "🟥"}[colour_of(score)]
     filled = score // 5
-    return ["## Revision health", "", f"{colour * filled}{'⬜' * (20 - filled)} {score}%",
-            f"On schedule: {schedule}% · Consistency: {consistency}% "
-            f"({active} of last {window} day(s))"]
+    return (["## Revision health", "", f"{square * filled}{'⬜' * (20 - filled)} {score}%", "", "```"]
+            + factor_lines(factors) + ["```"])
 
 
 def render(state, unmapped, cfg, today):
@@ -192,7 +255,7 @@ def render(state, unmapped, cfg, today):
     lines = [f"# Revise on LeetCode: {today:%d %b %Y}", "",
              f"Solved today: {len(done)} · Still due: {len(due) + sum(s not in done for s in picked)}"
              f" · Streak: {streak(state['history'], today)} day(s) · Tracked: {len(problems)}"]
-    lines += [""] + health_lines(state, today)
+    lines += [""] + health_lines(state, today, cfg)
     sections = [("Start here", picked),
                 ("Then continue in this order", due[:40]),
                 ("Also solved today", [s for s in done if s not in picked]),
