@@ -70,6 +70,11 @@ Ticking a box in Notion does not count. Submit on LeetCode and the box ticks its
 The script replaces headings, text, checkboxes, callouts, dividers, toggles and columns on its page.
 Do not keep your own notes there.
 
+## Daily cap
+
+No future day gets more than `problems_per_day` scheduled reviews; extras move to the next free
+day. First reviews of new NeetCode solves are never moved.
+
 ## Revision health
 
 | Factor | Weight | Measures |

@@ -88,6 +88,8 @@ def update(state, solved, recent, mapping, cfg, today, tz):
             p["due"] = RETIRED
         history.append({"date": day.isoformat(), "slug": sub["titleSlug"]})
 
+    spread(problems, today, cfg["problems_per_day"])
+
     # "Start here" is fixed once picked, so finishing it does not pull in more.
     now = today.isoformat()
     plan = state.get("plan", {})
@@ -108,6 +110,27 @@ def update(state, solved, recent, mapping, cfg, today, tz):
     done_now = {h["slug"] for h in history if h["date"] == now}
     load[now] = max(load.get(now, 0), len(done_now | set(order)))
     return unmapped
+
+
+def spread(problems, today, cap):
+    """Keep any future day to `cap` problems by moving extra reviews to the next day.
+
+    First-time reviews never move (new solves are meant to be revised the next day). Problems on
+    longer gaps move first, as a day's delay matters least to them.
+    """
+    days = {}
+    for p in problems.values():
+        if today.isoformat() < p["due"] < RETIRED:
+            days.setdefault(p["due"], []).append(p)
+    day = today + timedelta(days=1)
+    while days:
+        here = days.pop(day.isoformat(), [])
+        here.sort(key=lambda p: (p["stage"] > 0, p["stage"], p["solved"], p["num"]))
+        keep = max(cap, sum(p["stage"] == 0 for p in here))
+        day += timedelta(days=1)
+        for p in here[keep:]:
+            p["due"] = day.isoformat()
+            days.setdefault(p["due"], []).append(p)
 
 
 def due_order(problems, now, gaps):
