@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 RETIRED = "9999-12-31"  # due date of a learned Easy problem
 MASTERED_STAGE = 5  # on-time reviews: after 1, 3, 7, 14 and 30 day gaps
+LEVEL_WEIGHT = {"Easy": 1, "Medium": 2, "Hard": 3}  # how much a problem counts in revision health
 
 
 def load(path, default):
@@ -189,6 +190,10 @@ def health(state, today, cfg):
     since = state.get("health_since", now)
     ago = lambda n: (today - timedelta(days=n)).isoformat()
     mean = lambda xs: 100 * sum(xs) / len(xs) if xs else None
+    level = lambda slug: LEVEL_WEIGHT.get(problems.get(slug, {}).get("difficulty"), 2)
+    # For factors judged per problem: (slug, share) pairs, averaged by difficulty.
+    by_level = lambda xs: (100 * sum(level(s) * v for s, v in xs) / sum(level(s) for s, _ in xs)
+                           if xs else None)
 
     # Backlog: overdue earns at most half, and nothing once it is a whole gap late.
     def on_time(p):
@@ -196,13 +201,13 @@ def health(state, today, cfg):
             return 1
         late = (today - date.fromisoformat(p["due"])).days
         return max(0, 0.5 * (1 - late / gaps[min(p["stage"], len(gaps) - 1)]))
-    backlog = mean([on_time(p) for p in problems.values()])
+    backlog = by_level([(s, on_time(p)) for s, p in problems.items()])
 
     # Follow-through: reviews due in the last 30 days, done on the due day or the next.
     days_between = lambda a, b: (date.fromisoformat(b) - date.fromisoformat(a)).days
-    hits = [int(days_between(r["due"], r["done"]) <= 1)
+    hits = [(r["slug"], int(days_between(r["due"], r["done"]) <= 1))
             for r in state.get("reviews", []) if r["due"] >= ago(30)]
-    hits += [0 for p in problems.values() if max(since, ago(30)) <= p["due"] <= ago(2)]
+    hits += [(s, 0) for s, p in problems.items() if max(since, ago(30)) <= p["due"] <= ago(2)]
 
     # Consistency: a day is worth its share of the daily target, over 7 to 14 days.
     per_date = {}
@@ -226,21 +231,21 @@ def health(state, today, cfg):
             continue
         done = min((h["date"] for h in state["history"] if h["slug"] == slug), default=None)
         if done:
-            pickup.append(int(days_between(p["solved"], done) <= 1))
+            pickup.append((slug, int(days_between(p["solved"], done) <= 1)))
         elif p["solved"] <= ago(2):
-            pickup.append(0)
+            pickup.append((slug, 0))
 
     # Depth: review stages reached against the most that could have been reached by now.
     depth = []
-    for p in problems.values():
+    for slug, p in problems.items():
         age = days_between(max(p["solved"], since), now)
         possible = sum(sum(gaps[:i + 1]) <= age for i in range(MASTERED_STAGE))
         if possible:
-            depth.append(min(1, p["stage"] / possible))
+            depth.append((slug, min(1, p["stage"] / possible)))
 
-    factors = [("Backlog", 30, backlog), ("Follow-through", 25, mean(hits)),
-               ("Consistency", 20, consistency), ("New-problem pickup", 15, mean(pickup)),
-               ("Memory depth", 10, mean(depth))]
+    factors = [("Backlog", 30, backlog), ("Follow-through", 25, by_level(hits)),
+               ("Consistency", 20, consistency), ("New-problem pickup", 15, by_level(pickup)),
+               ("Memory depth", 10, by_level(depth))]
     known = [(w, v) for _, w, v in factors if v is not None]
     score = round(sum(w * v for w, v in known) / sum(w for w, _ in known)) if known else 100
     return score, [(n, w, None if v is None else round(v)) for n, w, v in factors]

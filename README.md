@@ -85,5 +85,6 @@ day. First reviews of new NeetCode solves are never moved.
 | New-problem pickup | 15% | New NeetCode solves revised by the next day. |
 | Memory depth | 10% | Review stages reached out of those possible by now. |
 
+Hard problems count 3x and Medium 2x as much as Easy in every factor except Consistency.
 A factor with no data yet is left out and the others are scaled up. Green from 85, yellow from 60,
 red below.
