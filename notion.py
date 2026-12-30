@@ -6,7 +6,7 @@ from pathlib import Path
 import revise
 
 # Block types this script owns. Anything of these types on the page is replaced.
-OURS = {"heading_2", "heading_3", "to_do", "paragraph", "callout", "divider", "toggle", "column_list", "table"}
+OURS = {"heading_2", "heading_3", "to_do", "paragraph", "callout", "divider", "toggle", "column_list", "table", "code"}
 PROGRESS_TITLE = "Problem progress"
 
 
@@ -62,10 +62,9 @@ def best_streak(days):
 def milestone(label, value, steps):
     target = next((s for s in steps if s > value), None)
     if target is None:
-        return block("paragraph", text(f"🏆 {label}: {value}"))
+        return f"{label:<16}{value}  🏆"
     filled = 10 * value // target
-    return block("paragraph", text(f"{label}: {value} of {target}\n", bold=True),
-                 text("▰" * filled + "▱" * (10 - filled)))
+    return f"{label:<16}{'█' * filled}{'░' * (10 - filled)}  {value}/{target}"
 
 
 def week(done, today, offset):
@@ -74,17 +73,31 @@ def week(done, today, offset):
     return len(hits), len(set(hits))
 
 
-def status_line(cfg, now=None):
-    """When the page was last drawn, plus a link to run the planner by hand."""
+def header(cfg, today, progress_id=None, now=None):
+    """Date, when the page was last drawn, and links."""
     tz = timezone(timedelta(minutes=cfg["timezone_offset_minutes"]))
     now = now or datetime.now(tz)
     repo = os.environ.get("GITHUB_REPOSITORY", "unfazed-07/leetcode-revision")
-    return block("paragraph", text(f"🕒 Last updated: {now:%d %b, %H:%M}   ·   "),
-                 text("🔄 Refresh now", f"https://github.com/{repo}/actions/workflows/revise.yml", bold=True),
-                 text(" (then press Run workflow)"))
+    parts = [text(f"{today:%A, %d %B %Y}\n", bold=True),
+             text(f"Last updated {now:%d %b, %H:%M}   ·   "),
+             text("🔄 Refresh now", f"https://github.com/{repo}/actions/workflows/revise.yml", bold=True),
+             text(" (then Run workflow)")]
+    if progress_id:
+        parts += [text("   ·   "), text("📈 Problem progress",
+                  "https://www.notion.so/" + progress_id.replace("-", ""), bold=True)]
+    return block("callout", *parts, icon={"type": "emoji", "emoji": "🧠"}, color="gray_background")
 
 
-def build(state, cfg):
+def bar_heading(title, colour):
+    return block("heading_3", text(title), color=colour + "_background")
+
+
+def panel(body):
+    """A boxed, fixed-width block so numbers and bars line up."""
+    return block("code", text(body), language="plain text")
+
+
+def build(state, cfg, progress_id=None):
     today = date.fromisoformat(state["plan"]["date"])
     now = today.isoformat()
     problems, picked = state["problems"], state["plan"]["slugs"]
@@ -95,8 +108,12 @@ def build(state, cfg):
     def task(slug):
         p, finished = problems[slug], slug in done_today
         note = revise.when(p) if finished else f"review {p['stage'] + 1}"
-        return block("to_do", text(f"{p['num']}. {p['title']}", f"https://leetcode.com/problems/{slug}/"),
-                     text(f" · {p['topic']} · {note}"), checked=finished)
+        dot = {"Easy": "🟢", "Medium": "🟡", "Hard": "🔴"}.get(p.get("difficulty"), "⚪")
+        detail = text(f"   {p['topic']} · {note}")
+        detail["annotations"]["color"] = "gray"
+        return block("to_do", text(f"{dot} "),
+                     text(f"{p['num']}. {p['title']}", f"https://leetcode.com/problems/{slug}/", bold=True),
+                     detail, checked=finished)
 
     queue = [s for s in revise.due_order(problems, now, cfg["intervals_days"])
              if s not in picked and s not in done_today]
@@ -118,37 +135,37 @@ def build(state, cfg):
         [card("⏳", "purple_background", "Still due", str(due_count),
               f"On schedule: {schedule}%")])
 
-    left = [block("heading_3", text("🎯 Start here"))]
+    left = [bar_heading("🎯 Start here", "blue")]
     left += [task(s) for s in picked] or [block("paragraph", text("Nothing due right now."))]
 
     upnext, rest = queue[:8], queue[8:]
     if upnext:
-        left += [block("divider"), block("heading_3", text("⏭️ Up next"))] + [task(s) for s in upnext]
+        left += [bar_heading("⏭️ Up next", "gray")] + [task(s) for s in upnext]
 
-    right = [block("heading_3", text("📅 Next 7 days"))]
+    right = [bar_heading("📅 Next 7 days", "purple")]
     lines = []
     for i in range(1, 8):
         day = today + timedelta(days=i)
         count = sum(p["due"] == day.isoformat() for p in problems.values())
-        lines.append(f"{day:%a %d}  {'▰' * min(count, 20)} {count}")
-    right.append(block("paragraph", text("\n".join(lines))))
+        lines.append(f"{day:%a %d}  {'█' * min(count, 20) or '·'} {count if count else ''}".rstrip())
+    right.append(panel("\n".join(lines)))
     this_solved, this_days = week(done, today, 0)
     last_solved, last_days = week(done, today, 7)
     has_last = any(d <= (today - timedelta(days=7)).isoformat() for d, _ in done)
-    right += [block("divider"), block("heading_3", text("📊 Weekly report")),
-              block("paragraph", text("Last 7 days: ", bold=True),
-                    text(f"{this_solved} solved on {this_days} day(s)\n"),
-                    text("7 days before: ", bold=True),
-                    text(f"{last_solved} solved on {last_days} day(s)" if has_last else "no history yet")),
-              block("paragraph", text(f"Health = 70% on schedule ({schedule}%) + 30% consistency "
-                                      f"({consistency}%, {active} of {window} day(s))")),
-              block("divider"), block("heading_3", text("🏅 Milestones")),
-              milestone("Total revisions", len(done), [10, 25, 50, 100, 250, 500, 1000]),
-              milestone("Best streak (days)", best_streak(d for d, _ in done), [3, 7, 14, 30, 60, 100]),
-              milestone("Problems at 30+ day gap",
-                        sum(p["stage"] >= 4 for p in problems.values()), [1, 5, 10, 25, 50, 100])]
+    before = f"{last_solved:>3} solved · {last_days} day(s)" if has_last else "no history yet"
+    right += [bar_heading("📊 Weekly report", "green"),
+              panel(f"This week   {this_solved:>3} solved · {this_days} day(s)\n"
+                    f"Last week   {before}\n\n"
+                    f"Health = 70% on schedule ({schedule}%)\n"
+                    f"       + 30% consistency ({consistency}%)"),
+              bar_heading("🏅 Milestones", "yellow"),
+              panel("\n".join(milestone(*m) for m in (
+                  ("Total revisions", len(done), [10, 25, 50, 100, 250, 500, 1000]),
+                  ("Best streak", best_streak(d for d, _ in done), [3, 7, 14, 30, 60, 100]),
+                  ("30+ day gap", sum(p["stage"] >= 4 for p in problems.values()),
+                   [1, 5, 10, 25, 50, 100]))))]
 
-    blocks = [block("heading_2", text(f"Revise on LeetCode: {today:%d %b %Y}")), status_line(cfg), cards,
+    blocks = [header(cfg, today, progress_id), cards,
               block("divider"), columns(left, right), block("divider")]
     for title, slugs in (("Rest of the queue", rest[:40]),
                          ("Also solved today", [s for s in done_today if s not in picked]),
@@ -244,8 +261,15 @@ if __name__ == "__main__":
         state = json.loads((root / "progress.json").read_text())
         cfg = json.loads((root / "config.json").read_text())
         try:
-            sync(page, build(state, cfg))
-            sync(progress_page(page), build_progress(state))
+            progress = progress_page(page)
+            sync(page, build(state, cfg, progress))
+            sync(progress, build_progress(state))
+            cover = {"cover": {"type": "external", "external": {"url":
+                     "https://raw.githubusercontent.com/"
+                     + os.environ.get("GITHUB_REPOSITORY", "unfazed-07/leetcode-revision")
+                     + "/main/banner.png"}}}
+            for target in (page, progress):
+                call("PATCH", "pages/" + target, cover)
         except urllib.error.HTTPError as error:
             raise SystemExit(f"Notion error {error.code}: {error.read().decode()[:600]}")
         print("Notion page updated")
