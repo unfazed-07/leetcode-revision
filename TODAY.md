@@ -4,8 +4,15 @@ Solved today: 4 · Still due: 15 · Streak: 1 day(s) · Tracked: 21
 
 ## Revision health
 
-🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜⬜⬜⬜ 63%
-On schedule: 48% · Consistency: 100% (1 of last 1 day(s))
+🟥🟥🟥🟥🟥🟥⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 34%
+
+```
+Backlog             30%  ████░░░░░░  48%
+Follow-through      25%  no data yet
+Consistency         20%  █░░░░░░░░░  14%
+New-problem pickup  15%  no data yet
+Memory depth        10%  no data yet
+```
 
 ## Start here
 
