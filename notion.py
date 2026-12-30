@@ -38,6 +38,8 @@ def to_blocks(markdown):
             blocks.append(block("heading_2", text(line[2:])))
         elif line.startswith("## Coming up"):
             break  # the forecast table stays in TODAY.md
+        elif line.startswith("## "):
+            blocks.append(block("heading_2", text(line[3:])))
         elif line.strip():
             blocks.append(block("paragraph", text(line)))
     return blocks
