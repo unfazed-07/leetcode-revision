@@ -38,9 +38,9 @@ Memory depth        10%  no data yet
 
 ## Also solved today
 
-- [x] [49. Group Anagrams](https://leetcode.com/problems/group-anagrams/) · Arrays & Hashing · next on 02 Jan
-- [x] [128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) · Arrays & Hashing · next on 02 Jan
-- [x] [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) · Arrays & Hashing · next on 02 Jan
+- [x] [49. Group Anagrams](https://leetcode.com/problems/group-anagrams/) · Arrays & Hashing · next on 03 Jan
+- [x] [128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) · Arrays & Hashing · next on 03 Jan
+- [x] [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) · Arrays & Hashing · next on 03 Jan
 
 ## New from NeetCode, due tomorrow
 
@@ -53,8 +53,8 @@ Memory depth        10%  no data yet
 |---|---|
 | Thu 31 Dec | 2 |
 | Fri 01 Jan | 0 |
-| Sat 02 Jan | 6 |
-| Sun 03 Jan | 0 |
+| Sat 02 Jan | 3 |
+| Sun 03 Jan | 3 |
 | Mon 04 Jan | 0 |
 | Tue 05 Jan | 0 |
 | Wed 06 Jan | 0 |
