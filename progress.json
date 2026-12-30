@@ -105,9 +105,9 @@
    "num": 3,
    "topic": "Sliding Window",
    "solved": "2026-12-28",
-   "stage": 0,
-   "due": "2026-12-29",
-   "last_ts": 0,
+   "stage": 1,
+   "due": "2027-01-04",
+   "last_ts": 1798634565,
    "difficulty": "Medium"
   },
   "reverse-linked-list": {
@@ -239,6 +239,10 @@
   {
    "date": "2026-12-30",
    "slug": "product-of-array-except-self"
+  },
+  {
+   "date": "2026-12-30",
+   "slug": "longest-substring-without-repeating-characters"
   }
  ],
  "plan": {
