@@ -86,5 +86,7 @@ day. First reviews of new NeetCode solves are never moved.
 | Memory depth | 10% | Review stages reached out of those possible by now. |
 
 Hard problems count 3x and Medium 2x as much as Easy in every factor except Consistency.
+In Backlog and Follow-through, a 1st or 2nd review also counts 2x and a 3rd 1.5x as much as a
+later one.
 A factor with no data yet is left out and the others are scaled up. Green from 85, yellow from 60,
 red below.

@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parent
 RETIRED = "9999-12-31"  # due date of a learned Easy problem
 MASTERED_STAGE = 5  # on-time reviews: after 1, 3, 7, 14 and 30 day gaps
 LEVEL_WEIGHT = {"Easy": 1, "Medium": 2, "Hard": 3}  # how much a problem counts in revision health
+REVIEW_WEIGHT = {1: 2, 2: 2, 3: 1.5}  # by review number: early recall is fragile; 4th onwards count 1
 
 
 def load(path, default):
@@ -95,7 +96,8 @@ def update(state, solved, recent, mapping, cfg, today, tz, lookup=None):
         p["last_ts"] = ts
         if day.isoformat() >= p["due"]:
             if p["due"] >= since:
-                reviews.append({"slug": sub["titleSlug"], "due": p["due"], "done": day.isoformat()})
+                reviews.append({"slug": sub["titleSlug"], "due": p["due"], "done": day.isoformat(),
+                                "stage": p["stage"]})
             p["stage"] += 1
         next_due = (day + timedelta(days=gaps[min(p["stage"], len(gaps) - 1)])).isoformat()
         p["due"] = max(p["due"], next_due)
@@ -233,6 +235,10 @@ def health(state, today, cfg):
     ago = lambda n: (today - timedelta(days=n)).isoformat()
     mean = lambda xs: 100 * sum(xs) / len(xs) if xs else None
     level = lambda slug: LEVEL_WEIGHT.get(problems.get(slug, {}).get("difficulty"), 2)
+    # Backlog and follow-through also count early reviews more. `stage` is reviews already done.
+    early = lambda stage: REVIEW_WEIGHT.get(stage + 1, 1)
+    weighted = lambda xs: (100 * sum(w * v for w, v in xs) / sum(w for w, _ in xs) if xs else None)
+    stage_of = lambda slug: problems.get(slug, {}).get("stage", 0)
     # For factors judged per problem: (slug, share) pairs, averaged by difficulty.
     by_level = lambda xs: (100 * sum(level(s) * v for s, v in xs) / sum(level(s) for s, _ in xs)
                            if xs else None)
@@ -243,13 +249,14 @@ def health(state, today, cfg):
             return 1
         late = (today - date.fromisoformat(p["due"])).days
         return max(0, 0.5 * (1 - late / gaps[min(p["stage"], len(gaps) - 1)]))
-    backlog = by_level([(s, on_time(p)) for s, p in problems.items()])
+    backlog = weighted([(level(s) * early(p["stage"]), on_time(p)) for s, p in problems.items()])
 
     # Follow-through: reviews due in the last 30 days, done on the due day or the next.
     days_between = lambda a, b: (date.fromisoformat(b) - date.fromisoformat(a)).days
-    hits = [(r["slug"], int(days_between(r["due"], r["done"]) <= 1))
+    hits = [(level(r["slug"]) * early(r.get("stage", max(0, stage_of(r["slug"]) - 1))),
+             int(days_between(r["due"], r["done"]) <= 1))
             for r in state.get("reviews", []) if r["due"] >= ago(30)]
-    hits += [(s, 0) for s, p in problems.items() if max(since, ago(30)) <= p["due"] <= ago(2)]
+    hits += [(level(s) * early(p["stage"]), 0) for s, p in problems.items() if max(since, ago(30)) <= p["due"] <= ago(2)]
 
     # Consistency: a day is worth its share of the daily target, over 7 to 14 days.
     per_date = {}
@@ -285,7 +292,7 @@ def health(state, today, cfg):
         if possible:
             depth.append((slug, min(1, p["stage"] / possible)))
 
-    factors = [("Backlog", 30, backlog), ("Follow-through", 25, by_level(hits)),
+    factors = [("Backlog", 30, backlog), ("Follow-through", 25, weighted(hits)),
                ("Consistency", 20, consistency), ("New-problem pickup", 15, by_level(pickup)),
                ("Memory depth", 10, by_level(depth))]
     known = [(w, v) for _, w, v in factors if v is not None]
