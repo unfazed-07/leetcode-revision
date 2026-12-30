@@ -77,22 +77,24 @@ def update(state, solved, recent, mapping, cfg, today, tz):
         p["due"] = max(p["due"], next_due)
         history.append({"date": day.isoformat(), "slug": sub["titleSlug"]})
 
-    # Today's list is fixed once picked, so finishing it does not pull in more.
+    # "Start here" is fixed once picked, so finishing it does not pull in more.
     now = today.isoformat()
     plan = state.get("plan", {})
     picked = plan.get("slugs", []) if plan.get("date") == now else []
     picked = [s for s in picked if s in problems]
-    due = sorted((s for s, p in problems.items() if p["due"] <= now and s not in picked),
-                 key=lambda s: (problems[s]["stage"] == 0, problems[s]["due"], problems[s]["num"]))
+    due = [s for s in due_order(problems, now) if s not in picked]
     picked += due[:max(0, cfg["problems_per_day"] - len(picked))]
-    # Never leave the page short: top up with whatever is due soonest.
-    done = {h["slug"] for h in history if h["date"] == now}
-    soon = sorted((s for s, p in problems.items()
-                   if s not in picked and s not in done and p["solved"] < now),
-                  key=lambda s: (problems[s]["due"], problems[s]["num"]))
-    picked += soon[:max(0, cfg["problems_per_day"] - len(picked))]
     state["plan"] = {"date": now, "slugs": picked}
     return unmapped
+
+
+def due_order(problems, now):
+    """Due problems: reviews already under way first, then the newest NeetCode solves."""
+    due = [s for s, p in problems.items() if p["due"] <= now]
+    due.sort(key=lambda s: problems[s]["num"])
+    due.sort(key=lambda s: problems[s]["solved"], reverse=True)
+    due.sort(key=lambda s: (problems[s]["stage"] == 0, "" if problems[s]["stage"] == 0 else problems[s]["due"]))
+    return due
 
 
 def streak(history, today):
@@ -105,21 +107,36 @@ def streak(history, today):
 
 
 def render(state, unmapped, cfg, today):
-    problems, picked = state["problems"], state["plan"]["slugs"]
-    done = {h["slug"] for h in state["history"] if h["date"] == today.isoformat()}
-    lines = [f"# Revise on LeetCode: {today:%d %b %Y}", ""]
-    for slug in picked:
+    problems, picked, now = state["problems"], state["plan"]["slugs"], today.isoformat()
+    done = list(dict.fromkeys(h["slug"] for h in state["history"] if h["date"] == now))
+
+    def item(slug):
         p = problems[slug]
-        mark = "x" if slug in done else " "
-        note = f"next on {date.fromisoformat(p['due']):%d %b}" if slug in done else f"review {p['stage'] + 1}"
-        lines.append(f"- [{mark}] [{p['num']}. {p['title']}](https://leetcode.com/problems/{slug}/)"
-                     f" · {p['topic']} · {note}")
-    if not picked:
-        lines.append("Nothing due today.")
-    waiting = sum(p["due"] <= today.isoformat() for s, p in problems.items() if s not in picked)
-    lines += ["", f"Streak: {streak(state['history'], today)} day(s) · Tracked: {len(problems)}"
-              f" · Due but waiting: {waiting}", "", "## Coming up", "",
-              "| Date | Newly due |", "|---|---|"]
+        finished = slug in done
+        note = (f"next on {date.fromisoformat(p['due']):%d %b}" if finished
+                else f"review {p['stage'] + 1}")
+        return (f"- [{'x' if finished else ' '}] [{p['num']}. {p['title']}]"
+                f"(https://leetcode.com/problems/{slug}/) · {p['topic']} · {note}")
+
+    due = [s for s in due_order(problems, now) if s not in picked and s not in done]
+    new = [s for s, p in problems.items() if p["solved"] == now and s not in done]
+    ahead = sorted((s for s, p in problems.items()
+                    if p["due"] > now and p["solved"] < now and s not in done and s not in picked),
+                   key=lambda s: (problems[s]["due"], problems[s]["num"]))[:5]
+    lines = [f"# Revise on LeetCode: {today:%d %b %Y}", "",
+             f"Solved today: {len(done)} · Still due: {len(due) + sum(s not in done for s in picked)}"
+             f" · Streak: {streak(state['history'], today)} day(s) · Tracked: {len(problems)}"]
+    sections = [("Start here", picked),
+                ("Also due: solve as many as you like", due[:40]),
+                ("Also solved today", [s for s in done if s not in picked]),
+                ("New from NeetCode, due tomorrow", new[:15]),
+                ("Ahead of schedule (optional)", ahead)]
+    for title, slugs in sections:
+        if slugs:
+            lines += ["", f"## {title}", ""] + [item(s) for s in slugs]
+    if len(due) > 40:
+        lines += ["", f"{len(due) - 40} more are due and will show as you clear these."]
+    lines += ["", "## Coming up", "", "| Date | Newly due |", "|---|---|"]
     for i in range(1, 8):
         day = today + timedelta(days=i)
         lines.append(f"| {day:%a %d %b} | {sum(p['due'] == day.isoformat() for p in problems.values())} |")

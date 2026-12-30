@@ -1,5 +1,5 @@
 """Mirror today's plan to a dedicated Notion page. Does nothing until both settings exist."""
-import json, os, re, urllib.request
+import json, os, re, time, urllib.request
 from pathlib import Path
 
 OURS = {"heading_2", "to_do", "paragraph"}  # the only block types this script replaces
@@ -11,6 +11,7 @@ def call(method, path, body=None):
         json.dumps(body).encode() if body is not None else None,
         {"Authorization": "Bearer " + "".join(os.environ["NOTION_TOKEN"].split()),
          "Notion-Version": "2022-06-28", "Content-Type": "application/json"}, method=method)
+    time.sleep(0.35)
     with urllib.request.urlopen(req, timeout=30) as res:
         return json.load(res)
 
@@ -39,7 +40,7 @@ def to_blocks(markdown):
             break  # the forecast table stays in TODAY.md
         elif line.strip():
             blocks.append(block("paragraph", text(line)))
-    return blocks[:100]
+    return blocks
 
 
 def sync(page, markdown, request=call):
@@ -52,7 +53,9 @@ def sync(page, markdown, request=call):
         cursor = "&start_cursor=" + res["next_cursor"]
     for block_id in old:
         request("DELETE", "blocks/" + block_id)
-    request("PATCH", f"blocks/{page}/children", {"children": to_blocks(markdown)})
+    new = to_blocks(markdown)
+    for i in range(0, len(new), 100):  # Notion accepts 100 blocks per request
+        request("PATCH", f"blocks/{page}/children", {"children": new[i:i + 100]})
 
 
 if __name__ == "__main__":
