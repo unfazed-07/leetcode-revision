@@ -1,19 +1,10 @@
 # Revise on LeetCode: 30 Dec 2026
 
-- [ ] [217. Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) · Arrays & Hashing · review 1 · weak
+- [ ] [217. Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) · Arrays & Hashing · review 1
 - [ ] [242. Valid Anagram](https://leetcode.com/problems/valid-anagram/) · Arrays & Hashing · review 1
-- [ ] [1. Two Sum](https://leetcode.com/problems/two-sum/) · Arrays & Hashing · review 1 · weak
+- [ ] [1. Two Sum](https://leetcode.com/problems/two-sum/) · Arrays & Hashing · review 1
 
 Streak: 0 day(s) · Tracked: 19 · Due but waiting: 16
-
-## Weak spots
-
-• 1. Two Sum (2 failed on NeetCode)
-• 104. Maximum Depth of Binary Tree (2 failed on NeetCode)
-• 128. Longest Consecutive Sequence (3 failed on NeetCode)
-• 217. Contains Duplicate (3 failed on NeetCode)
-
-Failed tries on LeetCode are not counted until LEETCODE_SESSION is added.
 
 ## Coming up
 
