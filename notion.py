@@ -59,12 +59,40 @@ def best_streak(days):
     return best
 
 
-def milestone(label, value, steps):
+def milestone(emoji, colour, title, meaning, value, steps):
+    """A goal card: what it means, a bar, and how far is left."""
     target = next((s for s in steps if s > value), None)
     if target is None:
-        return f"{label:<16}{value}  🏆"
+        return block("callout", text(f"{title.format(steps[-1])}\n", bold=True), text("All goals reached 🏆"),
+                     icon={"type": "emoji", "emoji": emoji}, color=colour + "_background")
     filled = 10 * value // target
-    return f"{label:<16}{'█' * filled}{'░' * (10 - filled)}  {value}/{target}"
+    return block("callout", text(f"Next goal: {title.format(target)}\n", bold=True), text(meaning + "\n"),
+                 text("🟩" * filled + "⬜" * (10 - filled) + "\n"),
+                 text(f"{value} of {target}  ·  {target - value} to go", bold=True),
+                 icon={"type": "emoji", "emoji": emoji}, color=colour + "_background")
+
+
+def plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def weekly(done, today):
+    count, active = week(done, today, 0)
+    days = {d for d, _ in done}
+    squares = "".join("🟩" if (today - timedelta(days=i)).isoformat() in days else "⬜" for i in range(6, -1, -1))
+    if any(d <= (today - timedelta(days=7)).isoformat() for d in days):
+        before = week(done, today, 7)[0]
+        change = count - before
+        trend = (f"▲ {change} more than the week before" if change > 0 else
+                 f"▼ {-change} fewer than the week before" if change < 0 else
+                 "Same as the week before")
+    else:
+        trend = "This is your first week, so there is nothing to compare yet."
+    return block("callout", text(f"You revised {plural(count, 'problem')} in the last 7 days\n", bold=True),
+                 text(f"{squares}\n"),
+                 text(f"Each square is a day, today is on the right. Green means you revised: {active} of 7.\n"),
+                 text(trend, bold=True),
+                 icon={"type": "emoji", "emoji": "📆"}, color="green_background")
 
 
 def week(done, today, offset):
@@ -149,19 +177,15 @@ def build(state, cfg, progress_id=None):
         count = sum(p["due"] == day.isoformat() for p in problems.values())
         lines.append(f"{day:%a %d}  {'█' * min(count, 20) or '·'} {count if count else ''}".rstrip())
     right.append(panel("\n".join(lines)))
-    this_solved, this_days = week(done, today, 0)
-    last_solved, last_days = week(done, today, 7)
-    has_last = any(d <= (today - timedelta(days=7)).isoformat() for d, _ in done)
-    before = f"{last_solved:>3} solved · {last_days} day(s)" if has_last else "no history yet"
-    right += [bar_heading("📊 Weekly report", "green"),
-              panel(f"This week   {this_solved:>3} solved · {this_days} day(s)\n"
-                    f"Last week   {before}"),
+    right += [bar_heading("📊 Weekly report", "green"), weekly(done, today),
               bar_heading("🏅 Milestones", "yellow"),
-              panel("\n".join(milestone(*m) for m in (
-                  ("Total revisions", len(done), [10, 25, 50, 100, 250, 500, 1000]),
-                  ("Best streak", best_streak(d for d, _ in done), [3, 7, 14, 30, 60, 100]),
-                  ("30+ day gap", sum(p["stage"] >= 4 for p in problems.values()),
-                   [1, 5, 10, 25, 50, 100]))))]
+              milestone("📚", "blue", "{} revisions", "Every problem you revise counts towards this.",
+                        len(done), [10, 25, 50, 100, 250, 500, 1000]),
+              milestone("🔥", "orange", "{}-day streak", "Your longest run of days in a row with a revision.",
+                        best_streak(d for d, _ in done), [3, 7, 14, 30, 60, 100]),
+              milestone("🧠", "purple", "{} in long-term memory",
+                        "Problems you recalled 4 times on schedule, so they now wait 30+ days.",
+                        sum(p["stage"] >= 4 for p in problems.values()), [1, 5, 10, 25, 50, 100])]
 
     blocks = [header(cfg, today, progress_id), cards,
               block("divider"), columns(left, right), block("divider")]
