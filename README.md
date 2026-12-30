@@ -21,8 +21,6 @@ Solve new problems on NeetCode. Revise them on LeetCode. `TODAY.md` says which o
 
 1. Open `TODAY.md`.
 2. Solve each problem on LeetCode **from a blank editor** and submit.
-3. If you peeked at a solution or struggled, add its link on a new line in `struggled.txt`
-   and commit. It restarts the schedule for that problem.
 
 The list refreshes about every hour (GitHub can run late). Press **Run workflow** to refresh immediately.
 
@@ -36,8 +34,7 @@ The list refreshes about every hour (GitHub can run late). Press **Run workflow*
 
 ## Limits
 
-- LeetCode exposes only your latest 20 accepted submissions, and no failed attempts.
-  That is why `struggled.txt` exists.
+- Without `LEETCODE_SESSION`, only your latest 20 accepted submissions are visible.
 - It uses LeetCode's unofficial public endpoint, which can change or block requests.
   A failed run shows red in the Actions tab and leaves your progress untouched.
 - After a Bulk Sync, old problems may all carry the sync date. They are released a few per day.
@@ -55,3 +52,18 @@ The list refreshes about every hour (GitHub can run late). Press **Run workflow*
 5. Run the workflow once.
 
 Ticking a box in Notion does not count. Submit on LeetCode and the box ticks itself on the next run.
+
+## Weak problems
+
+- **From NeetCode:** 2 or more failed tries before the first accept (read from gaps in the
+  submission numbers; this needs the sync filter set to accepted only).
+- **From LeetCode:** failed tries during a review. A clean accept moves to a longer gap,
+  1-2 fails repeat the same gap, 3 or more start over.
+- Weak problems are picked first and listed under **Weak spots**.
+
+### LeetCode failed tries (optional)
+
+Failed submissions are private, so reading them needs your login cookie. In your browser on
+leetcode.com: **F12 > Application > Cookies > LEETCODE_SESSION**, copy the value and add it as the
+repo **secret** `LEETCODE_SESSION`. It gives full access to your LeetCode account, so never paste it
+anywhere else. It expires from time to time; the plan then says so and you add a fresh one.
