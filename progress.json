@@ -5,9 +5,9 @@
    "num": 217,
    "topic": "Arrays & Hashing",
    "solved": "2026-12-20",
-   "stage": 0,
-   "due": "2026-12-21",
-   "last_ts": 0
+   "stage": 1,
+   "due": "2027-01-02",
+   "last_ts": 1798611647
   },
   "valid-anagram": {
    "title": "Valid Anagram",
@@ -172,7 +172,12 @@
    "last_ts": 0
   }
  },
- "history": [],
+ "history": [
+  {
+   "date": "2026-12-30",
+   "slug": "contains-duplicate"
+  }
+ ],
  "plan": {
   "date": "2026-12-30",
   "slugs": [
