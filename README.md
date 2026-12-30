@@ -59,6 +59,11 @@ The list refreshes about every hour (GitHub can run late). Press **Run workflow*
 
 Ticking a box in Notion does not count. Submit on LeetCode and the box ticks itself on the next run.
 
+## Notion dashboard
+
+The script replaces headings, text, checkboxes, callouts, dividers, toggles and columns on its page.
+Do not keep your own notes there.
+
 ## Revision health
 
 `70% x on schedule + 30% x consistency`
