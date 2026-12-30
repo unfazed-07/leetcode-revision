@@ -260,16 +260,17 @@
   }
  ],
  "plan": {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "slugs": [
-   "contains-duplicate",
-   "valid-anagram",
-   "two-sum"
+   "same-tree",
+   "balanced-binary-tree",
+   "top-k-frequent-elements"
   ]
  },
  "health_since": "2026-12-30",
  "reviews": [],
  "load": {
-  "2026-12-30": 19
+  "2026-12-30": 19,
+  "2026-12-31": 14
  }
 }
