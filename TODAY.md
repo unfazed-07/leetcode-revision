@@ -1,11 +1,11 @@
 # Revise on LeetCode: 30 Dec 2026
 
-Solved today: 3 · Still due: 16 · Streak: 1 day(s) · Tracked: 21
+Solved today: 4 · Still due: 15 · Streak: 1 day(s) · Tracked: 21
 
 ## Revision health
 
-🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜⬜⬜⬜ 60%
-On schedule: 43% · Consistency: 100% (1 of last 1 day(s))
+🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜⬜⬜⬜ 63%
+On schedule: 48% · Consistency: 100% (1 of last 1 day(s))
 
 ## Start here
 
@@ -15,7 +15,6 @@ On schedule: 43% · Consistency: 100% (1 of last 1 day(s))
 
 ## Then continue in this order
 
-- [ ] [49. Group Anagrams](https://leetcode.com/problems/group-anagrams/) · Arrays & Hashing · review 1
 - [ ] [128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) · Arrays & Hashing · review 1
 - [ ] [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) · Arrays & Hashing · review 1
 - [ ] [347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) · Arrays & Hashing · review 1
@@ -32,6 +31,10 @@ On schedule: 43% · Consistency: 100% (1 of last 1 day(s))
 - [ ] [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) · Linked List · review 1
 - [ ] [226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/) · Trees · review 1
 
+## Also solved today
+
+- [x] [49. Group Anagrams](https://leetcode.com/problems/group-anagrams/) · Arrays & Hashing · next on 02 Jan
+
 ## New from NeetCode, due tomorrow
 
 - [ ] [543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) · Trees · review 1
@@ -43,7 +46,7 @@ On schedule: 43% · Consistency: 100% (1 of last 1 day(s))
 |---|---|
 | Thu 31 Dec | 2 |
 | Fri 01 Jan | 0 |
-| Sat 02 Jan | 3 |
+| Sat 02 Jan | 4 |
 | Sun 03 Jan | 0 |
 | Mon 04 Jan | 0 |
 | Tue 05 Jan | 0 |

@@ -32,9 +32,9 @@
    "num": 49,
    "topic": "Arrays & Hashing",
    "solved": "2026-12-27",
-   "stage": 0,
-   "due": "2026-12-28",
-   "last_ts": 0
+   "stage": 1,
+   "due": "2027-01-02",
+   "last_ts": 1798623574
   },
   "top-k-frequent-elements": {
    "title": "Top K Frequent Elements",
@@ -202,6 +202,10 @@
   {
    "date": "2026-12-30",
    "slug": "two-sum"
+  },
+  {
+   "date": "2026-12-30",
+   "slug": "group-anagrams"
   }
  ],
  "plan": {
