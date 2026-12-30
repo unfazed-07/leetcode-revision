@@ -33,7 +33,8 @@ The list refreshes about every hour (GitHub can run late). Press **Run workflow*
 - Solving early restarts the current gap without lengthening it.
 - Solve 1, 5 or all of them. **Start here** holds `problems_per_day` suggestions; **Then continue in this order**
   lists the rest. Just work from the top: problems are ranked by how late they are compared with
-  their current gap. One solve keeps the streak.
+  their current gap. One **Start here** spot goes to your newest NeetCode
+  solve (from the last 2 days). One solve keeps the streak.
 - **Ahead of schedule** offers the next few if you want more.
 - Change the daily load or gaps in `config.json`.
 

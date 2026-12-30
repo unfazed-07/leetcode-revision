@@ -82,7 +82,14 @@ def update(state, solved, recent, mapping, cfg, today, tz):
     plan = state.get("plan", {})
     picked = plan.get("slugs", []) if plan.get("date") == now else []
     picked = [s for s in picked if s in problems]
-    due = [s for s in due_order(problems, now, gaps) if s not in picked]
+    order = due_order(problems, now, gaps)
+    if not picked:
+        # One spot goes to the newest first-time review, so fresh solves don't wait behind old ones.
+        since = (today - timedelta(days=2)).isoformat()
+        fresh = [s for s in order if problems[s]["stage"] == 0 and problems[s]["solved"] >= since]
+        if fresh:
+            picked = [max(fresh, key=lambda s: problems[s]["solved"])]
+    due = [s for s in order if s not in picked]
     picked += due[:max(0, cfg["problems_per_day"] - len(picked))]
     state["plan"] = {"date": now, "slugs": picked}
     return unmapped
