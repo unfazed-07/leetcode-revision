@@ -164,8 +164,6 @@ def build(state, cfg, progress_id=None):
                    [1, 5, 10, 25, 50, 100]))))]
 
     blocks = [header(cfg, today, progress_id), cards,
-              bar_heading("❤️ What makes up your health", colour),
-              panel("\n".join(revise.factor_lines(factors))),
               block("divider"), columns(left, right), block("divider")]
     for title, slugs in (("Rest of the queue", rest[:40]),
                          ("Also solved today", [s for s in done_today if s not in picked]),
@@ -175,6 +173,8 @@ def build(state, cfg, progress_id=None):
             total = len(rest) if title == "Rest of the queue" else len(slugs)
             blocks.append(block("toggle", text(f"{title} ({total})", bold=True),
                                 children=[task(s) for s in slugs]))
+    blocks.append(block("toggle", text("Health breakdown", bold=True),
+                        children=[panel("\n".join(revise.factor_lines(factors)))]))
     return blocks
 
 
