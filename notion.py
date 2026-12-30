@@ -9,7 +9,7 @@ def call(method, path, body=None):
     req = urllib.request.Request(
         "https://api.notion.com/v1/" + path,
         json.dumps(body).encode() if body is not None else None,
-        {"Authorization": "Bearer " + os.environ["NOTION_TOKEN"],
+        {"Authorization": "Bearer " + "".join(os.environ["NOTION_TOKEN"].split()),
          "Notion-Version": "2022-06-28", "Content-Type": "application/json"}, method=method)
     with urllib.request.urlopen(req, timeout=30) as res:
         return json.load(res)
