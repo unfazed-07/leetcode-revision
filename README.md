@@ -58,3 +58,11 @@ The list refreshes about every hour (GitHub can run late). Press **Run workflow*
 5. Run the workflow once.
 
 Ticking a box in Notion does not count. Submit on LeetCode and the box ticks itself on the next run.
+
+## Revision health
+
+`70% x on schedule + 30% x consistency`
+
+- **On schedule:** average over all problems: not yet due = 1, due today = 0.5, overdue = 0.
+- **Consistency:** share of the last 14 days with at least one solve.
+- Green from 75, yellow from 45, red below.

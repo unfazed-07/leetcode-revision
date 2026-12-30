@@ -118,6 +118,35 @@ def streak(history, today):
     return n
 
 
+def health(state, today):
+    """(score, on_schedule, consistency, active_days, window). All shares are 0-100.
+
+    On schedule: a problem not yet due counts 1, due today 0.5, overdue 0.
+    Consistency: days with at least one solve in the last 14 (fewer while the history is shorter).
+    """
+    problems, now = state["problems"], today.isoformat()
+    points = [1 if p["due"] > now else 0.5 if p["due"] == now else 0 for p in problems.values()]
+    schedule = 100 * sum(points) / len(points) if points else 100
+    days = {h["date"] for h in state["history"]}
+    first = date.fromisoformat(min(days)) if days else today
+    # Today joins the window once you have solved something, so a morning check is not penalised.
+    end = today if now in days or first == today else today - timedelta(days=1)
+    window = min(14, (end - first).days + 1)
+    active = sum((end - timedelta(days=i)).isoformat() in days for i in range(window))
+    consistency = 100 * active / window
+    return (round(0.7 * schedule + 0.3 * consistency), round(schedule), round(consistency),
+            active, window)
+
+
+def health_lines(state, today):
+    score, schedule, consistency, active, window = health(state, today)
+    colour = "🟩" if score >= 75 else "🟨" if score >= 45 else "🟥"
+    filled = score // 5
+    return ["## Revision health", "", f"{colour * filled}{'⬜' * (20 - filled)} {score}%",
+            f"On schedule: {schedule}% · Consistency: {consistency}% "
+            f"({active} of last {window} day(s))"]
+
+
 def render(state, unmapped, cfg, today):
     problems, picked, now = state["problems"], state["plan"]["slugs"], today.isoformat()
     done = list(dict.fromkeys(h["slug"] for h in state["history"] if h["date"] == now))
@@ -138,6 +167,7 @@ def render(state, unmapped, cfg, today):
     lines = [f"# Revise on LeetCode: {today:%d %b %Y}", "",
              f"Solved today: {len(done)} · Still due: {len(due) + sum(s not in done for s in picked)}"
              f" · Streak: {streak(state['history'], today)} day(s) · Tracked: {len(problems)}"]
+    lines += [""] + health_lines(state, today)
     sections = [("Start here", picked),
                 ("Then continue in this order", due[:40]),
                 ("Also solved today", [s for s in done if s not in picked]),
