@@ -1,13 +1,13 @@
 # Revise on LeetCode: 30 Dec 2026
 
-Solved today: 7 · Still due: 12 · Streak: 1 day(s) · Tracked: 21
+Solved today: 8 · Still due: 11 · Streak: 1 day(s) · Tracked: 21
 
 ## Revision health
 
-🟥🟥🟥🟥🟥🟥🟥🟥⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 43%
+🟥🟥🟥🟥🟥🟥🟥🟥🟥⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 48%
 
 ```
-Backlog             30%  ██████░░░░  63%
+Backlog             30%  ███████░░░  70%
 Follow-through      25%  no data yet
 Consistency         20%  █░░░░░░░░░  14%
 New-problem pickup  15%  no data yet
@@ -23,7 +23,6 @@ Memory depth        10%  no data yet
 ## Then continue in this order
 
 - [ ] [347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) · Arrays & Hashing · review 1
-- [ ] [11. Container With Most Water](https://leetcode.com/problems/container-with-most-water/) · Two Pointers · review 1
 - [ ] [121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) · Sliding Window · review 1
 - [ ] [125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) · Two Pointers · review 1
 - [ ] [21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/) · Linked List · review 1
@@ -41,6 +40,7 @@ Memory depth        10%  no data yet
 - [x] [128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) · Arrays & Hashing · next on 03 Jan
 - [x] [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) · Arrays & Hashing · next on 03 Jan
 - [x] [3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) · Sliding Window · next on 04 Jan
+- [x] [11. Container With Most Water](https://leetcode.com/problems/container-with-most-water/) · Two Pointers · next on 04 Jan
 
 ## New from NeetCode, due tomorrow
 
@@ -55,6 +55,6 @@ Memory depth        10%  no data yet
 | Fri 01 Jan | 0 |
 | Sat 02 Jan | 3 |
 | Sun 03 Jan | 3 |
-| Mon 04 Jan | 1 |
+| Mon 04 Jan | 2 |
 | Tue 05 Jan | 0 |
 | Wed 06 Jan | 0 |
