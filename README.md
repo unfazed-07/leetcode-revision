@@ -31,8 +31,9 @@ The list refreshes about every hour (GitHub can run late). Press **Run workflow*
 - First revision is due 1 day after the NeetCode solve. Each on-time solve moves the next one
   3, 7, 14, 30, then 60 days out (60 repeats).
 - Solving early restarts the current gap without lengthening it.
-- Solve 1, 5 or all of them. **Start here** holds `problems_per_day` suggestions; **Also due**
-  lists the rest, newest NeetCode solves first. One solve keeps the streak.
+- Solve 1, 5 or all of them. **Start here** holds `problems_per_day` suggestions; **Then continue in this order**
+  lists the rest. Just work from the top: problems are ranked by how late they are compared with
+  their current gap. One solve keeps the streak.
 - **Ahead of schedule** offers the next few if you want more.
 - Change the daily load or gaps in `config.json`.
 

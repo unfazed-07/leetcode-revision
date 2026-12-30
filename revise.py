@@ -82,19 +82,24 @@ def update(state, solved, recent, mapping, cfg, today, tz):
     plan = state.get("plan", {})
     picked = plan.get("slugs", []) if plan.get("date") == now else []
     picked = [s for s in picked if s in problems]
-    due = [s for s in due_order(problems, now) if s not in picked]
+    due = [s for s in due_order(problems, now, gaps) if s not in picked]
     picked += due[:max(0, cfg["problems_per_day"] - len(picked))]
     state["plan"] = {"date": now, "slugs": picked}
     return unmapped
 
 
-def due_order(problems, now):
-    """Due problems: reviews already under way first, then the newest NeetCode solves."""
-    due = [s for s, p in problems.items() if p["due"] <= now]
-    due.sort(key=lambda s: problems[s]["num"])
-    due.sort(key=lambda s: problems[s]["solved"], reverse=True)
-    due.sort(key=lambda s: (problems[s]["stage"] == 0, "" if problems[s]["stage"] == 0 else problems[s]["due"]))
-    return due
+def due_order(problems, now, gaps):
+    """Due problems, most urgent first: days late compared with the problem's current gap.
+
+    Ties go to the shorter gap (weaker memory), then the older NeetCode solve.
+    """
+    def urgency(slug):
+        p = problems[slug]
+        gap = gaps[min(p["stage"], len(gaps) - 1)]
+        late = (date.fromisoformat(now) - date.fromisoformat(p["due"])).days
+        return (-late / gap, gap, p["solved"], p["num"])
+
+    return sorted((s for s, p in problems.items() if p["due"] <= now), key=urgency)
 
 
 def streak(history, today):
@@ -118,7 +123,7 @@ def render(state, unmapped, cfg, today):
         return (f"- [{'x' if finished else ' '}] [{p['num']}. {p['title']}]"
                 f"(https://leetcode.com/problems/{slug}/) · {p['topic']} · {note}")
 
-    due = [s for s in due_order(problems, now) if s not in picked and s not in done]
+    due = [s for s in due_order(problems, now, cfg["intervals_days"]) if s not in picked and s not in done]
     new = [s for s, p in problems.items() if p["solved"] == now and s not in done]
     ahead = sorted((s for s, p in problems.items()
                     if p["due"] > now and p["solved"] < now and s not in done and s not in picked),
@@ -127,7 +132,7 @@ def render(state, unmapped, cfg, today):
              f"Solved today: {len(done)} · Still due: {len(due) + sum(s not in done for s in picked)}"
              f" · Streak: {streak(state['history'], today)} day(s) · Tracked: {len(problems)}"]
     sections = [("Start here", picked),
-                ("Also due: solve as many as you like", due[:40]),
+                ("Then continue in this order", due[:40]),
                 ("Also solved today", [s for s in done if s not in picked]),
                 ("New from NeetCode, due tomorrow", new[:15]),
                 ("Ahead of schedule (optional)", ahead)]
