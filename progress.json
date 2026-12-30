@@ -34,7 +34,7 @@
    "solved": "2026-12-27",
    "stage": 1,
    "due": "2027-01-02",
-   "last_ts": 1798623574
+   "last_ts": 1798628911
   },
   "top-k-frequent-elements": {
    "title": "Top K Frequent Elements",
@@ -202,6 +202,10 @@
   {
    "date": "2026-12-30",
    "slug": "two-sum"
+  },
+  {
+   "date": "2026-12-30",
+   "slug": "group-anagrams"
   },
   {
    "date": "2026-12-30",
