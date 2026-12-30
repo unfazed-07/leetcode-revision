@@ -7,7 +7,8 @@
    "solved": "2026-12-20",
    "stage": 0,
    "due": "2026-12-21",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 3
   },
   "valid-anagram": {
    "title": "Valid Anagram",
@@ -16,7 +17,8 @@
    "solved": "2026-12-20",
    "stage": 0,
    "due": "2026-12-21",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "two-sum": {
    "title": "Two Sum",
@@ -25,7 +27,8 @@
    "solved": "2026-12-26",
    "stage": 0,
    "due": "2026-12-27",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 2
   },
   "group-anagrams": {
    "title": "Group Anagrams",
@@ -34,7 +37,8 @@
    "solved": "2026-12-27",
    "stage": 0,
    "due": "2026-12-28",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "top-k-frequent-elements": {
    "title": "Top K Frequent Elements",
@@ -43,7 +47,8 @@
    "solved": "2026-12-27",
    "stage": 0,
    "due": "2026-12-28",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "product-of-array-except-self": {
    "title": "Product of Array Except Self",
@@ -52,7 +57,8 @@
    "solved": "2026-12-27",
    "stage": 0,
    "due": "2026-12-28",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "longest-consecutive-sequence": {
    "title": "Longest Consecutive Sequence",
@@ -61,7 +67,8 @@
    "solved": "2026-12-27",
    "stage": 0,
    "due": "2026-12-28",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 3
   },
   "valid-palindrome": {
    "title": "Valid Palindrome",
@@ -70,7 +77,8 @@
    "solved": "2026-12-28",
    "stage": 0,
    "due": "2026-12-29",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 1
   },
   "container-with-most-water": {
    "title": "Container With Most Water",
@@ -79,7 +87,8 @@
    "solved": "2026-12-28",
    "stage": 0,
    "due": "2026-12-29",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "best-time-to-buy-and-sell-stock": {
    "title": "Best Time to Buy and Sell Stock",
@@ -88,7 +97,8 @@
    "solved": "2026-12-28",
    "stage": 0,
    "due": "2026-12-29",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "longest-substring-without-repeating-characters": {
    "title": "Longest Substring Without Repeating Characters",
@@ -97,7 +107,8 @@
    "solved": "2026-12-28",
    "stage": 0,
    "due": "2026-12-29",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "reverse-linked-list": {
    "title": "Reverse Linked List",
@@ -106,7 +117,8 @@
    "solved": "2026-12-29",
    "stage": 0,
    "due": "2026-12-30",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "merge-two-sorted-lists": {
    "title": "Merge Two Sorted Lists",
@@ -115,7 +127,8 @@
    "solved": "2026-12-29",
    "stage": 0,
    "due": "2026-12-30",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "linked-list-cycle": {
    "title": "Linked List Cycle",
@@ -124,7 +137,8 @@
    "solved": "2026-12-29",
    "stage": 0,
    "due": "2026-12-30",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "binary-tree-inorder-traversal": {
    "title": "Binary Tree Inorder Traversal",
@@ -133,7 +147,8 @@
    "solved": "2026-12-29",
    "stage": 0,
    "due": "2026-12-30",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "binary-tree-preorder-traversal": {
    "title": "Binary Tree Preorder Traversal",
@@ -142,7 +157,8 @@
    "solved": "2026-12-29",
    "stage": 0,
    "due": "2026-12-30",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "binary-tree-postorder-traversal": {
    "title": "Binary Tree Postorder Traversal",
@@ -151,7 +167,8 @@
    "solved": "2026-12-29",
    "stage": 0,
    "due": "2026-12-30",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "invert-binary-tree": {
    "title": "Invert Binary Tree",
@@ -160,7 +177,8 @@
    "solved": "2026-12-29",
    "stage": 0,
    "due": "2026-12-30",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 0
   },
   "maximum-depth-of-binary-tree": {
    "title": "Maximum Depth of Binary Tree",
@@ -169,7 +187,8 @@
    "solved": "2026-12-29",
    "stage": 0,
    "due": "2026-12-30",
-   "last_ts": 0
+   "last_ts": 0,
+   "nc_fails": 2
   }
  },
  "history": [],
