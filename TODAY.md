@@ -8,8 +8,16 @@ Solved today: 3 · Still due: 16 · Streak: 1 day(s) · Tracked: 19
 - [x] [242. Valid Anagram](https://leetcode.com/problems/valid-anagram/) · Arrays & Hashing · next on 02 Jan
 - [x] [1. Two Sum](https://leetcode.com/problems/two-sum/) · Arrays & Hashing · next on 02 Jan
 
-## Also due: solve as many as you like
+## Then continue in this order
 
+- [ ] [49. Group Anagrams](https://leetcode.com/problems/group-anagrams/) · Arrays & Hashing · review 1
+- [ ] [128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) · Arrays & Hashing · review 1
+- [ ] [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) · Arrays & Hashing · review 1
+- [ ] [347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) · Arrays & Hashing · review 1
+- [ ] [3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) · Sliding Window · review 1
+- [ ] [11. Container With Most Water](https://leetcode.com/problems/container-with-most-water/) · Two Pointers · review 1
+- [ ] [121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) · Sliding Window · review 1
+- [ ] [125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) · Two Pointers · review 1
 - [ ] [21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/) · Linked List · review 1
 - [ ] [94. Binary Tree Inorder Traversal](https://leetcode.com/problems/binary-tree-inorder-traversal/) · Trees · review 1
 - [ ] [104. Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/) · Trees · review 1
@@ -18,14 +26,6 @@ Solved today: 3 · Still due: 16 · Streak: 1 day(s) · Tracked: 19
 - [ ] [145. Binary Tree Postorder Traversal](https://leetcode.com/problems/binary-tree-postorder-traversal/) · Trees · review 1
 - [ ] [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) · Linked List · review 1
 - [ ] [226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/) · Trees · review 1
-- [ ] [3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) · Sliding Window · review 1
-- [ ] [11. Container With Most Water](https://leetcode.com/problems/container-with-most-water/) · Two Pointers · review 1
-- [ ] [121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) · Sliding Window · review 1
-- [ ] [125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) · Two Pointers · review 1
-- [ ] [49. Group Anagrams](https://leetcode.com/problems/group-anagrams/) · Arrays & Hashing · review 1
-- [ ] [128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) · Arrays & Hashing · review 1
-- [ ] [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) · Arrays & Hashing · review 1
-- [ ] [347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) · Arrays & Hashing · review 1
 
 ## Coming up
 
