@@ -6,7 +6,8 @@ from pathlib import Path
 import revise
 
 # Block types this script owns. Anything of these types on the page is replaced.
-OURS = {"heading_2", "heading_3", "to_do", "paragraph", "callout", "divider", "toggle", "column_list"}
+OURS = {"heading_2", "heading_3", "to_do", "paragraph", "callout", "divider", "toggle", "column_list", "table"}
+PROGRESS_TITLE = "Problem progress"
 
 
 def call(method, path, body=None):
@@ -93,8 +94,7 @@ def build(state, cfg):
 
     def task(slug):
         p, finished = problems[slug], slug in done_today
-        note = (f"next on {date.fromisoformat(p['due']):%d %b}" if finished
-                else f"review {p['stage'] + 1}")
+        note = revise.when(p) if finished else f"review {p['stage'] + 1}"
         return block("to_do", text(f"{p['num']}. {p['title']}", f"https://leetcode.com/problems/{slug}/"),
                      text(f" · {p['topic']} · {note}"), checked=finished)
 
@@ -103,7 +103,7 @@ def build(state, cfg):
     due_count = len(queue) + sum(s not in done_today for s in picked)
     new = [s for s, p in problems.items() if p["solved"] == now and s not in done_today]
     ahead = sorted((s for s, p in problems.items()
-                    if p["due"] > now and p["solved"] < now and s not in done_today and s not in picked),
+                    if revise.RETIRED > p["due"] > now and p["solved"] < now and s not in done_today and s not in picked),
                    key=lambda s: (problems[s]["due"], problems[s]["num"]))[:5]
 
     score, schedule, consistency, active, window = revise.health(state, today)
@@ -161,6 +161,66 @@ def build(state, cfg):
     return blocks
 
 
+def table(rows):
+    cells = lambda row: {"object": "block", "type": "table_row",
+                         "table_row": {"cells": [[c if isinstance(c, dict) else text(c)] for c in row]}}
+    header = ["Problem", "Level", "Times revised", "Mastery", "Next"]
+    return {"object": "block", "type": "table", "table": {
+        "table_width": len(header), "has_column_header": True, "has_row_header": False,
+        "children": [cells(r) for r in [header] + rows]}}
+
+
+def build_progress(state):
+    """One table per difficulty. Mastery is 20% per on-time review, 100% after the 30-day one."""
+    problems = state["problems"]
+    times = {}
+    for _, slug in solves(state):
+        times[slug] = times.get(slug, 0) + 1
+    mastery = {s: 20 * min(p["stage"], revise.MASTERED_STAGE) for s, p in problems.items()}
+    average = round(sum(mastery.values()) / len(mastery)) if mastery else 0
+    learned = sum(m == 100 for m in mastery.values())
+    blocks = [block("callout",
+                    text(f"Average mastery: {average}%\n", bold=True),
+                    text("▰" * (average // 10) + "▱" * (10 - average // 10) + "\n"),
+                    text(f"{learned} of {len(problems)} mastered. Each on-time review adds 20%. "
+                         "Easy problems stop repeating at 100%."),
+                    icon={"type": "emoji", "emoji": "📈"}, color="blue_background")]
+    for level, dot in (("Hard", "🔴"), ("Medium", "🟡"), ("Easy", "🟢"), (None, "⚪")):
+        slugs = sorted((s for s, p in problems.items() if p.get("difficulty") == level),
+                       key=lambda s: (-mastery[s], problems[s]["num"]))
+        if not slugs:
+            continue
+        rows = []
+        for s in slugs:
+            p, m = problems[s], mastery[s]
+            nxt = "Learned ✅" if p["due"] == revise.RETIRED else f"{date.fromisoformat(p['due']):%d %b}"
+            rows.append([text(f"{p['num']}. {p['title']}", f"https://leetcode.com/problems/{s}/"),
+                         level or "?", f"{times.get(s, 0)}×", f"{'▰' * (m // 20)}{'▱' * (5 - m // 20)} {m}%", nxt])
+        blocks.append(block("heading_3", text(f"{dot} {level or 'Unknown'} ({len(slugs)})")))
+        blocks += [table(rows[i:i + 99]) for i in range(0, len(rows), 99)]
+    return blocks
+
+
+def children(page, request=call):
+    found, cursor = [], ""
+    while True:
+        res = request("GET", f"blocks/{page}/children?page_size=100{cursor}")
+        found += res["results"]
+        if not res.get("has_more"):
+            return found
+        cursor = "&start_cursor=" + res["next_cursor"]
+
+
+def progress_page(page, request=call):
+    """The sub-page inside the dashboard, created the first time."""
+    for b in children(page, request):
+        if b["type"] == "child_page" and b["child_page"]["title"] == PROGRESS_TITLE:
+            return b["id"]
+    return request("POST", "pages", {
+        "parent": {"page_id": page}, "icon": {"type": "emoji", "emoji": "📈"},
+        "properties": {"title": {"title": [text(PROGRESS_TITLE)]}}})["id"]
+
+
 def sync(page, blocks, request=call):
     old, cursor = [], ""
     while True:
@@ -185,6 +245,7 @@ if __name__ == "__main__":
         cfg = json.loads((root / "config.json").read_text())
         try:
             sync(page, build(state, cfg))
+            sync(progress_page(page), build_progress(state))
         except urllib.error.HTTPError as error:
             raise SystemExit(f"Notion error {error.code}: {error.read().decode()[:600]}")
         print("Notion page updated")
