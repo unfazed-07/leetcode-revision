@@ -1,17 +1,17 @@
 # Revise on LeetCode: 31 Dec 2026
 
-Solved today: 6 · Still due: 8 · Streak: 2 day(s) · Tracked: 22
+Solved today: 7 · Still due: 7 · Streak: 2 day(s) · Tracked: 22
 
 ## Revision health
 
-🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜ 75%
+🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜ 76%
 
 ```
-Backlog             30%  ███████░░░  73%
+Backlog             30%  ███████░░░  75%
 Follow-through      25%  ██████████ 100%
 Consistency         20%  ██░░░░░░░░  29%
 New-problem pickup  15%  ██████████ 100%
-Memory depth        10%  ███████░░░  71%
+Memory depth        10%  ███████░░░  75%
 ```
 
 ## Start here
@@ -22,7 +22,6 @@ Memory depth        10%  ███████░░░  71%
 
 ## Then continue in this order
 
-- [ ] [543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) · Trees · review 1
 - [ ] [21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/) · Linked List · review 1
 - [ ] [104. Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/) · Trees · review 1
 - [ ] [141. Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/) · Linked List · review 1
@@ -36,6 +35,7 @@ Memory depth        10%  ███████░░░  71%
 - [x] [145. Binary Tree Postorder Traversal](https://leetcode.com/problems/binary-tree-postorder-traversal/) · Trees · next on 05 Jan
 - [x] [144. Binary Tree Preorder Traversal](https://leetcode.com/problems/binary-tree-preorder-traversal/) · Trees · next on 05 Jan
 - [x] [94. Binary Tree Inorder Traversal](https://leetcode.com/problems/binary-tree-inorder-traversal/) · Trees · next on 05 Jan
+- [x] [543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) · Trees · next on 06 Jan
 
 ## Ahead of schedule (optional)
 
@@ -54,5 +54,5 @@ Memory depth        10%  ███████░░░  71%
 | Sun 03 Jan | 3 |
 | Mon 04 Jan | 3 |
 | Tue 05 Jan | 3 |
-| Wed 06 Jan | 2 |
+| Wed 06 Jan | 3 |
 | Thu 07 Jan | 0 |
