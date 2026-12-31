@@ -322,11 +322,11 @@
   }
  ],
  "plan": {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "slugs": [
-   "same-tree",
-   "balanced-binary-tree",
-   "top-k-frequent-elements"
+   "combination-sum",
+   "subsets",
+   "best-time-to-buy-and-sell-stock"
   ]
  },
  "health_since": "2026-12-30",
@@ -376,6 +376,7 @@
  ],
  "load": {
   "2026-12-30": 19,
-  "2026-12-31": 14
+  "2026-12-31": 14,
+  "2027-01-01": 9
  }
 }
