@@ -1,6 +1,8 @@
 """Draw today's plan as a dashboard on a dedicated Notion page. Does nothing until both settings exist."""
 import json, os, time, urllib.request
+import copy
 from datetime import date, datetime, timedelta, timezone
+from datetime import time as clock
 from pathlib import Path
 
 import revise
@@ -101,6 +103,52 @@ def week(done, today, offset):
     return len(hits), len(set(hits))
 
 
+def clear_date(state, cfg, today, per_day, horizon=60):
+    """First day nothing is left due if you solve `per_day` a day in list order (no new solves)."""
+    tz = timezone(timedelta(minutes=cfg["timezone_offset_minutes"]))
+    sim = copy.deepcopy(state)
+    for i in range(horizon):
+        day = today + timedelta(days=i)
+        now = day.isoformat()
+        revise.update(sim, {}, [], {}, cfg, day, tz)
+        done = {h["slug"] for h in sim["history"] if h["date"] == now}
+        todo = [s for s in revise.due_order(sim["problems"], now, cfg["intervals_days"]) if s not in done]
+        todo.sort(key=lambda s: s not in sim["plan"]["slugs"])  # Start here first
+        noon = int(datetime.combine(day, clock(12), tz).timestamp())
+        solved = [{"titleSlug": s, "timestamp": noon + j}
+                  for j, s in enumerate(todo[:max(0, per_day - len(done))])]
+        revise.update(sim, {}, solved, {}, cfg, day, tz)
+        if not any(p["due"] <= now for p in sim["problems"].values()):
+            return day
+
+
+def forecast(state, cfg, today, waiting):
+    if not waiting:
+        return block("callout", text("Nothing is waiting. You are fully caught up.", bold=True),
+                     icon={"type": "emoji", "emoji": "🏁"}, color="purple_background")
+    parts = [text(f"{plural(waiting, 'problem')} waiting. When will you be clear?\n", bold=True)]
+    for pace in (cfg["problems_per_day"], 5, 8):
+        day = clear_date(state, cfg, today, pace)
+        when = "more than 60 days" if day is None else "today" if day == today else f"{day:%a %d %b}"
+        parts += [text(f"{pace} a day  →  "), text(f"{when}\n", bold=True)]
+    parts.append(text("Assumes you follow the list and solve nothing new."))
+    return block("callout", *parts, icon={"type": "emoji", "emoji": "🏁"}, color="purple_background")
+
+
+def returning(problems, today):
+    """Which problems come back on each of the next 7 days."""
+    parts = [text("Coming back this week\n", bold=True)]
+    for i in range(1, 8):
+        day = today + timedelta(days=i)
+        names = [p["title"] for p in problems.values() if p["due"] == day.isoformat()]
+        if names:
+            more = f" +{len(names) - 4} more" if len(names) > 4 else ""
+            parts += [text(f"\n{day:%a %d}  ", bold=True), text(", ".join(names[:4]) + more)]
+    if len(parts) == 1:
+        parts.append(text("\nNothing is scheduled yet."))
+    return block("callout", *parts, icon={"type": "emoji", "emoji": "🔁"}, color="gray_background")
+
+
 def header(cfg, today, progress_id=None, now=None):
     """Date, when the page was last drawn, and links."""
     tz = timezone(timedelta(minutes=cfg["timezone_offset_minutes"]))
@@ -170,13 +218,8 @@ def build(state, cfg, progress_id=None):
     if upnext:
         left += [bar_heading("⏭️ Up next", "gray")] + [task(s) for s in upnext]
 
-    right = [bar_heading("📅 Next 7 days", "purple")]
-    lines = []
-    for i in range(1, 8):
-        day = today + timedelta(days=i)
-        count = sum(p["due"] == day.isoformat() for p in problems.values())
-        lines.append(f"{day:%a %d}  {'█' * min(count, 20) or '·'} {count if count else ''}".rstrip())
-    right.append(panel("\n".join(lines)))
+    right = [bar_heading("🔭 Week ahead", "purple"),
+             forecast(state, cfg, today, due_count), returning(problems, today)]
     right += [bar_heading("📊 Weekly report", "green"), weekly(done, today),
               bar_heading("🏅 Milestones", "yellow"),
               milestone("📚", "blue", "{} revisions", "Every problem you revise counts towards this.",
