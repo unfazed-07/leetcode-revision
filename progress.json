@@ -45,9 +45,9 @@
    "num": 347,
    "topic": "Arrays & Hashing",
    "solved": "2026-12-27",
-   "stage": 0,
-   "due": "2026-12-28",
-   "last_ts": 0,
+   "stage": 1,
+   "due": "2027-01-04",
+   "last_ts": 1798713625,
    "difficulty": "Medium"
   },
   "product-of-array-except-self": {
@@ -146,7 +146,7 @@
    "topic": "Trees",
    "solved": "2026-12-29",
    "stage": 1,
-   "due": "2027-01-04",
+   "due": "2027-01-05",
    "last_ts": 1798701129,
    "difficulty": "Easy"
   },
@@ -216,7 +216,7 @@
    "topic": "Trees",
    "solved": "2026-12-30",
    "stage": 1,
-   "due": "2027-01-05",
+   "due": "2027-01-06",
    "last_ts": 1798698321,
    "difficulty": "Easy"
   }
@@ -277,6 +277,10 @@
   {
    "date": "2026-12-31",
    "slug": "balanced-binary-tree"
+  },
+  {
+   "date": "2026-12-31",
+   "slug": "top-k-frequent-elements"
   }
  ],
  "plan": {
