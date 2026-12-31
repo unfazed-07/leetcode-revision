@@ -221,7 +221,7 @@ def streak(history, today):
 
 
 def colour_of(score):
-    return "green" if score >= 85 else "yellow" if score >= 60 else "red"
+    return "green" if score >= 85 else "yellow" if score >= 65 else "orange" if score >= 40 else "red"
 
 
 def health(state, today, cfg):
@@ -307,7 +307,7 @@ def factor_lines(factors):
 
 def health_lines(state, today, cfg):
     score, factors = health(state, today, cfg)
-    square = {"green": "🟩", "yellow": "🟨", "red": "🟥"}[colour_of(score)]
+    square = {"green": "🟩", "yellow": "🟨", "orange": "🟧", "red": "🟥"}[colour_of(score)]
     filled = score // 5
     return (["## Revision health", "", f"{square * filled}{'⬜' * (20 - filled)} {score}%", "", "```"]
             + factor_lines(factors) + ["```"])

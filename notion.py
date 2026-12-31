@@ -201,7 +201,7 @@ def build(state, cfg, progress_id=None):
 
     score, factors = revise.health(state, today, cfg)
     colour = revise.colour_of(score)
-    square = {"green": "🟩", "yellow": "🟨", "red": "🟥"}[colour]
+    square = {"green": "🟩", "yellow": "🟨", "orange": "🟧", "red": "🟥"}[colour]
     cards = columns(
         [card("❤️", colour + "_background", "Revision health", f"{score}%",
               square * (score // 10) + "⬜" * (10 - score // 10))],

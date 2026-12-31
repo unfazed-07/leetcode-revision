@@ -137,7 +137,7 @@ keeps shrinking. It is picked once a day, so finishing it does not pull in more.
 
 ## 5. The revision meter
 One number from 0 to 100 that answers: **am I keeping up?**
-Green from 85, yellow from 60, red below.
+🟩 Green from 85, 🟨 yellow from 65, 🟧 orange from 40, 🟥 red below 40.
 
 ### The five factors
 
