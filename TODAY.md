@@ -1,22 +1,22 @@
 # Revise on LeetCode: 31 Dec 2026
 
-Solved today: 0 · Still due: 14 · Streak: 1 day(s) · Tracked: 22
+Solved today: 4 · Still due: 10 · Streak: 2 day(s) · Tracked: 22
 
 ## Revision health
 
-🟥🟥🟥🟥🟥🟥🟥⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 38%
+🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜⬜ 71%
 
 ```
-Backlog             30%  █████░░░░░  52%
-Follow-through      25%  no data yet
-Consistency         20%  █░░░░░░░░░  14%
-New-problem pickup  15%  no data yet
-Memory depth        10%  ████░░░░░░  46%
+Backlog             30%  ██████░░░░  64%
+Follow-through      25%  ██████████ 100%
+Consistency         20%  ██░░░░░░░░  29%
+New-problem pickup  15%  ██████████ 100%
+Memory depth        10%  ██████░░░░  61%
 ```
 
 ## Start here
 
-- [ ] [100. Same Tree](https://leetcode.com/problems/same-tree/) · Trees · review 1
+- [x] [100. Same Tree](https://leetcode.com/problems/same-tree/) · Trees · next on 05 Jan
 - [ ] [110. Balanced Binary Tree](https://leetcode.com/problems/balanced-binary-tree/) · Trees · review 1
 - [ ] [347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) · Arrays & Hashing · review 1
 
@@ -24,15 +24,18 @@ Memory depth        10%  ████░░░░░░  46%
 
 - [ ] [543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) · Trees · review 1
 - [ ] [21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/) · Linked List · review 1
-- [ ] [94. Binary Tree Inorder Traversal](https://leetcode.com/problems/binary-tree-inorder-traversal/) · Trees · review 1
 - [ ] [104. Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/) · Trees · review 1
 - [ ] [141. Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/) · Linked List · review 1
-- [ ] [144. Binary Tree Preorder Traversal](https://leetcode.com/problems/binary-tree-preorder-traversal/) · Trees · review 1
-- [ ] [145. Binary Tree Postorder Traversal](https://leetcode.com/problems/binary-tree-postorder-traversal/) · Trees · review 1
 - [ ] [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) · Linked List · review 1
 - [ ] [226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/) · Trees · review 1
 - [ ] [121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) · Sliding Window · review 1
 - [ ] [125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) · Two Pointers · review 1
+
+## Also solved today
+
+- [x] [145. Binary Tree Postorder Traversal](https://leetcode.com/problems/binary-tree-postorder-traversal/) · Trees · next on 05 Jan
+- [x] [144. Binary Tree Preorder Traversal](https://leetcode.com/problems/binary-tree-preorder-traversal/) · Trees · next on 05 Jan
+- [x] [94. Binary Tree Inorder Traversal](https://leetcode.com/problems/binary-tree-inorder-traversal/) · Trees · next on 04 Jan
 
 ## Ahead of schedule (optional)
 
@@ -49,7 +52,7 @@ Memory depth        10%  ████░░░░░░  46%
 | Fri 01 Jan | 0 |
 | Sat 02 Jan | 3 |
 | Sun 03 Jan | 3 |
-| Mon 04 Jan | 2 |
-| Tue 05 Jan | 0 |
+| Mon 04 Jan | 3 |
+| Tue 05 Jan | 3 |
 | Wed 06 Jan | 0 |
 | Thu 07 Jan | 0 |

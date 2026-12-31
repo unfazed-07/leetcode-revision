@@ -145,9 +145,9 @@
    "num": 94,
    "topic": "Trees",
    "solved": "2026-12-29",
-   "stage": 0,
-   "due": "2026-12-30",
-   "last_ts": 0,
+   "stage": 1,
+   "due": "2027-01-04",
+   "last_ts": 1798701129,
    "difficulty": "Easy"
   },
   "binary-tree-preorder-traversal": {
@@ -155,9 +155,9 @@
    "num": 144,
    "topic": "Trees",
    "solved": "2026-12-29",
-   "stage": 0,
-   "due": "2026-12-30",
-   "last_ts": 0,
+   "stage": 1,
+   "due": "2027-01-05",
+   "last_ts": 1798700596,
    "difficulty": "Easy"
   },
   "binary-tree-postorder-traversal": {
@@ -165,9 +165,9 @@
    "num": 145,
    "topic": "Trees",
    "solved": "2026-12-29",
-   "stage": 0,
-   "due": "2026-12-30",
-   "last_ts": 0,
+   "stage": 1,
+   "due": "2027-01-05",
+   "last_ts": 1798700296,
    "difficulty": "Easy"
   },
   "invert-binary-tree": {
@@ -215,9 +215,9 @@
    "num": 100,
    "topic": "Trees",
    "solved": "2026-12-30",
-   "stage": 0,
-   "due": "2026-12-31",
-   "last_ts": 0,
+   "stage": 1,
+   "due": "2027-01-05",
+   "last_ts": 1798698321,
    "difficulty": "Easy"
   }
  },
@@ -257,6 +257,22 @@
   {
    "date": "2026-12-30",
    "slug": "container-with-most-water"
+  },
+  {
+   "date": "2026-12-31",
+   "slug": "same-tree"
+  },
+  {
+   "date": "2026-12-31",
+   "slug": "binary-tree-postorder-traversal"
+  },
+  {
+   "date": "2026-12-31",
+   "slug": "binary-tree-preorder-traversal"
+  },
+  {
+   "date": "2026-12-31",
+   "slug": "binary-tree-inorder-traversal"
   }
  ],
  "plan": {
@@ -268,7 +284,32 @@
   ]
  },
  "health_since": "2026-12-30",
- "reviews": [],
+ "reviews": [
+  {
+   "slug": "same-tree",
+   "due": "2026-12-31",
+   "done": "2026-12-31",
+   "stage": 0
+  },
+  {
+   "slug": "binary-tree-postorder-traversal",
+   "due": "2026-12-30",
+   "done": "2026-12-31",
+   "stage": 0
+  },
+  {
+   "slug": "binary-tree-preorder-traversal",
+   "due": "2026-12-30",
+   "done": "2026-12-31",
+   "stage": 0
+  },
+  {
+   "slug": "binary-tree-inorder-traversal",
+   "due": "2026-12-30",
+   "done": "2026-12-31",
+   "stage": 0
+  }
+ ],
  "load": {
   "2026-12-30": 19,
   "2026-12-31": 14
