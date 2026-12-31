@@ -205,9 +205,9 @@
    "num": 110,
    "topic": "Trees",
    "solved": "2026-12-30",
-   "stage": 0,
-   "due": "2026-12-31",
-   "last_ts": 0,
+   "stage": 1,
+   "due": "2027-01-06",
+   "last_ts": 1798702459,
    "difficulty": "Easy"
   },
   "same-tree": {
@@ -273,6 +273,10 @@
   {
    "date": "2026-12-31",
    "slug": "binary-tree-inorder-traversal"
+  },
+  {
+   "date": "2026-12-31",
+   "slug": "balanced-binary-tree"
   }
  ],
  "plan": {
@@ -306,6 +310,12 @@
   {
    "slug": "binary-tree-inorder-traversal",
    "due": "2026-12-30",
+   "done": "2026-12-31",
+   "stage": 0
+  },
+  {
+   "slug": "balanced-binary-tree",
+   "due": "2026-12-31",
    "done": "2026-12-31",
    "stage": 0
   }

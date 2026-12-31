@@ -1,23 +1,23 @@
 # Revise on LeetCode: 31 Dec 2026
 
-Solved today: 4 · Still due: 10 · Streak: 2 day(s) · Tracked: 22
+Solved today: 5 · Still due: 9 · Streak: 2 day(s) · Tracked: 22
 
 ## Revision health
 
-🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜⬜ 71%
+🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜⬜ 72%
 
 ```
-Backlog             30%  ██████░░░░  64%
+Backlog             30%  ██████░░░░  66%
 Follow-through      25%  ██████████ 100%
 Consistency         20%  ██░░░░░░░░  29%
 New-problem pickup  15%  ██████████ 100%
-Memory depth        10%  ██████░░░░  61%
+Memory depth        10%  ██████░░░░  64%
 ```
 
 ## Start here
 
 - [x] [100. Same Tree](https://leetcode.com/problems/same-tree/) · Trees · next on 05 Jan
-- [ ] [110. Balanced Binary Tree](https://leetcode.com/problems/balanced-binary-tree/) · Trees · review 1
+- [x] [110. Balanced Binary Tree](https://leetcode.com/problems/balanced-binary-tree/) · Trees · next on 06 Jan
 - [ ] [347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) · Arrays & Hashing · review 1
 
 ## Then continue in this order
@@ -54,5 +54,5 @@ Memory depth        10%  ██████░░░░  61%
 | Sun 03 Jan | 3 |
 | Mon 04 Jan | 3 |
 | Tue 05 Jan | 3 |
-| Wed 06 Jan | 0 |
+| Wed 06 Jan | 1 |
 | Thu 07 Jan | 0 |
