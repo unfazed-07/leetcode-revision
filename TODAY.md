@@ -1,17 +1,17 @@
 # Revise on LeetCode: 31 Dec 2026
 
-Solved today: 7 · Still due: 7 · Streak: 2 day(s) · Tracked: 22
+Solved today: 8 · Still due: 6 · Streak: 2 day(s) · Tracked: 25
 
 ## Revision health
 
-🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜ 76%
+🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜ 78%
 
 ```
-Backlog             30%  ███████░░░  75%
+Backlog             30%  ████████░░  82%
 Follow-through      25%  ██████████ 100%
 Consistency         20%  ██░░░░░░░░  29%
 New-problem pickup  15%  ██████████ 100%
-Memory depth        10%  ███████░░░  75%
+Memory depth        10%  ███████░░░  79%
 ```
 
 ## Start here
@@ -23,7 +23,6 @@ Memory depth        10%  ███████░░░  75%
 ## Then continue in this order
 
 - [ ] [21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/) · Linked List · review 1
-- [ ] [104. Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/) · Trees · review 1
 - [ ] [141. Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/) · Linked List · review 1
 - [ ] [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) · Linked List · review 1
 - [ ] [226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/) · Trees · review 1
@@ -32,10 +31,17 @@ Memory depth        10%  ███████░░░  75%
 
 ## Also solved today
 
-- [x] [145. Binary Tree Postorder Traversal](https://leetcode.com/problems/binary-tree-postorder-traversal/) · Trees · next on 05 Jan
+- [x] [145. Binary Tree Postorder Traversal](https://leetcode.com/problems/binary-tree-postorder-traversal/) · Trees · next on 06 Jan
 - [x] [144. Binary Tree Preorder Traversal](https://leetcode.com/problems/binary-tree-preorder-traversal/) · Trees · next on 05 Jan
 - [x] [94. Binary Tree Inorder Traversal](https://leetcode.com/problems/binary-tree-inorder-traversal/) · Trees · next on 05 Jan
-- [x] [543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) · Trees · next on 06 Jan
+- [x] [543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) · Trees · next on 07 Jan
+- [x] [104. Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/) · Trees · next on 05 Jan
+
+## Newly solved, due tomorrow
+
+- [ ] [143. Reorder List](https://leetcode.com/problems/reorder-list/) · Linked List · review 1
+- [ ] [78. Subsets](https://leetcode.com/problems/subsets/) · Backtracking · review 1
+- [ ] [39. Combination Sum](https://leetcode.com/problems/combination-sum/) · Backtracking · review 1
 
 ## Ahead of schedule (optional)
 
@@ -49,10 +55,10 @@ Memory depth        10%  ███████░░░  75%
 
 | Date | Newly due |
 |---|---|
-| Fri 01 Jan | 0 |
+| Fri 01 Jan | 3 |
 | Sat 02 Jan | 3 |
 | Sun 03 Jan | 3 |
 | Mon 04 Jan | 3 |
 | Tue 05 Jan | 3 |
 | Wed 06 Jan | 3 |
-| Thu 07 Jan | 0 |
+| Thu 07 Jan | 1 |

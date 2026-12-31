@@ -166,7 +166,7 @@
    "topic": "Trees",
    "solved": "2026-12-29",
    "stage": 1,
-   "due": "2027-01-05",
+   "due": "2027-01-06",
    "last_ts": 1798700296,
    "difficulty": "Easy"
   },
@@ -185,9 +185,9 @@
    "num": 104,
    "topic": "Trees",
    "solved": "2026-12-29",
-   "stage": 0,
-   "due": "2026-12-30",
-   "last_ts": 0,
+   "stage": 1,
+   "due": "2027-01-05",
+   "last_ts": 1798716684,
    "difficulty": "Easy"
   },
   "diameter-of-binary-tree": {
@@ -196,7 +196,7 @@
    "topic": "Trees",
    "solved": "2026-12-30",
    "stage": 1,
-   "due": "2027-01-06",
+   "due": "2027-01-07",
    "last_ts": 1798716290,
    "difficulty": "Easy"
   },
@@ -219,6 +219,36 @@
    "due": "2027-01-06",
    "last_ts": 1798698321,
    "difficulty": "Easy"
+  },
+  "reorder-list": {
+   "title": "Reorder List",
+   "num": 143,
+   "topic": "Linked List",
+   "solved": "2026-12-31",
+   "stage": 0,
+   "due": "2027-01-01",
+   "last_ts": 0,
+   "difficulty": "Medium"
+  },
+  "subsets": {
+   "title": "Subsets",
+   "num": 78,
+   "topic": "Backtracking",
+   "solved": "2026-12-31",
+   "stage": 0,
+   "due": "2027-01-01",
+   "last_ts": 0,
+   "difficulty": "Medium"
+  },
+  "combination-sum": {
+   "title": "Combination Sum",
+   "num": 39,
+   "topic": "Backtracking",
+   "solved": "2026-12-31",
+   "stage": 0,
+   "due": "2027-01-01",
+   "last_ts": 0,
+   "difficulty": "Medium"
   }
  },
  "history": [
@@ -285,6 +315,10 @@
   {
    "date": "2026-12-31",
    "slug": "diameter-of-binary-tree"
+  },
+  {
+   "date": "2026-12-31",
+   "slug": "maximum-depth-of-binary-tree"
   }
  ],
  "plan": {
@@ -330,6 +364,12 @@
   {
    "slug": "diameter-of-binary-tree",
    "due": "2026-12-31",
+   "done": "2026-12-31",
+   "stage": 0
+  },
+  {
+   "slug": "maximum-depth-of-binary-tree",
+   "due": "2026-12-30",
    "done": "2026-12-31",
    "stage": 0
   }
