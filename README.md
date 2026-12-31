@@ -3,25 +3,26 @@
 **Solve a problem once. Get reminded to solve it again just before you would forget it.**
 
 New problems are solved on [NeetCode](https://neetcode.io). Revision happens on
-[LeetCode](https://leetcode.com). This project watches both, works out what to revise each day, and
-shows it on a Notion dashboard. You never tick anything by hand.
+[LeetCode](https://leetcode.com). Everything you need to see is on **one Notion page**: what to solve
+now, how you are doing, and what is coming.
 
 ---
 
 ## Contents
 
+**Using it**
+
 1. [The idea in plain words](#1-the-idea-in-plain-words)
-2. [Your daily routine](#2-your-daily-routine)
-3. [How the pieces connect](#3-how-the-pieces-connect)
-4. [What happens in one update](#4-what-happens-in-one-update)
-5. [Automation](#5-automation)
-6. [APIs and data sources](#6-apis-and-data-sources)
-7. [The revision schedule](#7-the-revision-schedule)
-8. [The revision meter](#8-the-revision-meter)
-9. [Everything else on the dashboard](#9-everything-else-on-the-dashboard)
-10. [Files](#10-files)
-11. [Setup](#11-setup)
-12. [Settings, limits and troubleshooting](#12-settings-limits-and-troubleshooting)
+2. [The Notion dashboard](#2-the-notion-dashboard)
+3. [The workflow](#3-the-workflow)
+4. [The revision schedule](#4-the-revision-schedule)
+5. [The revision meter](#5-the-revision-meter)
+
+**Building it**
+
+6. [How this is made](#6-how-this-is-made)
+7. [Setup](#7-setup)
+8. [Settings, limits and troubleshooting](#8-settings-limits-and-troubleshooting)
 
 ---
 
@@ -36,115 +37,64 @@ solve ──1 day──▶ review ──3 days──▶ review ──7──▶ 
 
 Doing this by hand means remembering dozens of dates. This project does that bookkeeping.
 
-## 2. Your daily routine
+## 2. The Notion dashboard
 
-1. Open the Notion dashboard.
-2. Solve the problems under **Start here**, then carry on down **Up next**.
-3. Solve each one on LeetCode from a blank editor and submit. Only accepted submissions count.
-4. Press **Refresh now** (or wait for the automatic update). Finished problems tick themselves.
+This is the home screen. You read it from top to bottom.
 
-Solved something new on NeetCode, or for the first time on LeetCode? It is picked up automatically.
-
-## 3. How the pieces connect
-
-![How the planner, its data and the Notion dashboard connect](docs/architecture.png)
-
-Read it from the middle outwards. **GitHub Actions** is the alarm clock. It runs the **revision
-planner**, which is the brain. The **dashboard renderer** then draws the result in Notion.
-
-| Box in the diagram | In plain words | Technically |
-|---|---|---|
-| GitHub Actions | The alarm clock that starts everything | `.github/workflows/revise.yml` |
-| Revision planner | The brain: decides what is due | `revise.py` |
-| NeetCode and LeetCode | What you have solved | NeetCode: a GitHub repo it syncs to. LeetCode: first-time solves |
-| LeetCode submissions API | Proof that you revised | Public GraphQL endpoint |
-| Planner configuration | Your preferences | `config.json` |
-| Problem mapping and saved state | Name translator and memory | `mapping.json`, `progress.json` |
-| TODAY.md plan | A plain-text copy of today's list | Written on every run |
-| Notion dashboard renderer | The designer | `notion.py` |
-| Notion API and page | What you look at | Dashboard page plus a **Problem progress** sub-page |
-
-The diagram leaves out two details: the planner also asks LeetCode for a problem's name and
-difficulty when `mapping.json` lacks them, and the renderer also draws the progress sub-page.
-
-## 4. What happens in one update
-
-```mermaid
-sequenceDiagram
-    participant A as GitHub Actions
-    participant N as NeetCode sync repo
-    participant P as revise.py
-    participant L as LeetCode
-    participant R as notion.py
-    participant D as Notion
-    A->>N: download with full history
-    A->>P: run planner
-    P->>N: which problems, first solved when?
-    P->>L: latest 20 accepted submissions
-    P->>P: add new problems, advance reviews, order the queue
-    P->>A: save progress.json and TODAY.md
-    A->>R: run renderer
-    R->>D: add new dashboard, then remove the old one
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Banner                                                       │
+│ Date · last updated · Refresh now · Problem progress         │
+├───────────────┬───────────────┬───────────────┬──────────────┤
+│ Health        │ Streak        │ Solved today  │ Still due    │
+├───────────────┴───────────────┼───────────────┴──────────────┤
+│ Start here                    │ Week ahead                   │
+│ Up next                       │ Weekly report                │
+│                               │ Milestones                   │
+├───────────────────────────────┴──────────────────────────────┤
+│ ▸ Rest of the queue    ▸ Also solved today                   │
+│ ▸ Newly solved         ▸ Ahead of schedule                   │
+│ ▸ Health breakdown                                           │
+└──────────────────────────────────────────────────────────────┘
 ```
 
-1. **Collect new problems.** NeetCode commits each solution to GitHub. The date of the first commit
-   for a problem is the day you solved it.
-2. **Translate names.** `mapping.json` turns a NeetCode name into the LeetCode problem.
-3. **Read revisions.** The latest accepted LeetCode submissions are fetched. Ones already processed
-   are skipped using their timestamps.
-4. **Reschedule.** Each revision moves that problem's next date (section 7).
-5. **Plan today.** Due problems are put in order and **Start here** is picked.
-6. **Remember.** Everything is saved in `progress.json`, so older submissions are never lost.
-7. **Draw.** Notion is rewritten. The new content is added before the old is removed, so a failed
-   request does not leave the page empty.
-
-## 5. Automation
-
-| Trigger | When it runs |
-|---|---|
-| Timer (`cron: "23 * * * *"`) | Meant to be hourly. GitHub often delays or skips timed runs |
-| **Run workflow** button | Immediately, when you press it |
-| Push | When `config.json` or `revise.py` changes |
-
-Each run: checks out this repo and the NeetCode repo, runs `revise.py`, commits `progress.json` and
-`TODAY.md` as `revision-bot`, then runs `notion.py`. Only one run happens at a time
-(`concurrency: revise`).
-
-| Name | Type | Purpose |
+| Area | What it tells you | What to do with it |
 |---|---|---|
-| `NOTION_TOKEN` | secret | Lets the script edit your Notion page |
-| `NOTION_PAGE_ID` | secret | Which page to edit |
-| `NEETCODE_REPO` | variable, optional | Your sync repo, if it has a different name |
-| `NEETCODE_TOKEN` | secret, optional | Read access if the sync repo is private |
+| Date and links | How fresh the page is | Press **Refresh now**, then **Run workflow**, to update at once |
+| Revision health | 0 to 100: are you keeping up? | Green is good, red means you are behind |
+| Streak | Days in a row with a revision | Do at least one a day |
+| Solved today / Still due | Done today, and waiting | |
+| **Start here** | The most important problems today | **Solve these first** |
+| Up next | The queue, in order | Carry on down it if you have time |
+| Week ahead | When you will be clear at 3, 5 or 8 a day, and which problems return each day | Choose your pace |
+| Weekly report | Revisions and active days in the last 7 days | |
+| Milestones | Next goal for total revisions and long-term memory | |
+| Closed toggles | The rest of the list, extras, and the health factors | Open when curious |
+| Problem progress (sub-page) | Every problem: times revised, mastery, next date | |
 
-Secrets are stored by GitHub and are never written in the code.
+Each problem line links to LeetCode. Dots show difficulty: 🟢 Easy, 🟡 Medium, 🔴 Hard.
+A box ticks itself once LeetCode shows an accepted solve. Ticking it by hand does nothing.
 
-## 6. APIs and data sources
+## 3. The workflow
 
-**NeetCode** has no API here. Its GitHub sync creates files such as
-`Data Structures & Algorithms/two-integer-sum/submission-0.py`, and `git log` gives the dates.
+```mermaid
+flowchart LR
+    A[Solve a new problem<br>on NeetCode] --> C[Planner updates]
+    B[Open the Notion page] --> D[Solve Start here<br>on LeetCode]
+    D --> C
+    C --> E[Notion page redrawn:<br>boxes ticked, dates moved]
+    E --> B
+```
 
-**LeetCode** (`https://leetcode.com/graphql`, public and unofficial, no password):
+1. **Learn.** Solve new problems on NeetCode as usual. They reach the planner on their own, and
+   their first revision is due the next day. A problem you solve for the first time directly on
+   LeetCode is added the same way.
+2. **Open the Notion page.** **Start here** is today's work.
+3. **Revise.** Click a problem, solve it on LeetCode from a blank editor, and submit.
+4. **Refresh.** Press **Refresh now** or wait for the automatic update.
+5. **See the result.** The problem ticks itself, gets a later date, and your health and streak update.
 
-| Query | Returns | Used for |
-|---|---|---|
-| `recentAcSubmissionList` | Latest 20 accepted: name and time | Detecting revisions and first-time solves |
-| `question` | Number, title, difficulty, topics | Problems missing from `mapping.json` |
-
-**Notion** (`https://api.notion.com/v1`, version `2022-06-28`):
-
-| Call | Used for |
-|---|---|
-| `GET /blocks/{id}/children` | Find the old content and the sub-page |
-| `PATCH /blocks/{id}/children` | Add the new dashboard |
-| `DELETE /blocks/{id}` | Remove the old blocks |
-| `POST /pages` | Create **Problem progress** the first time |
-| `PATCH /pages/{id}` | Set the banner |
-
-Calls are paced to about three per second.
-
-## 7. The revision schedule
-
+## 4. The revision schedule
 ### Stages
 
 Each problem has a **stage** (successful reviews so far) and a **due date**.
@@ -185,8 +135,7 @@ new solves can exceed the cap.
 **Start here** takes the first `problems_per_day`, and always keeps one place for the backlog so it
 keeps shrinking. It is picked once a day, so finishing it does not pull in more.
 
-## 8. The revision meter
-
+## 5. The revision meter
 One number from 0 to 100 that answers: **am I keeping up?**
 Green from 85, yellow from 60, red below.
 
@@ -235,23 +184,115 @@ Early on, suppose only two factors have data: Backlog 71% and Consistency 14%.
 score = (30 × 71 + 20 × 14) ÷ (30 + 20) = 48%
 ```
 
-## 9. Everything else on the dashboard
+---
 
-| Section | Meaning |
+## 6. How this is made
+
+Two small Python programs, a free GitHub automation, and the Notion page. No server, no database
+and no installed libraries.
+
+![How the planner, its data and the Notion dashboard connect](docs/architecture.png)
+
+The diagram has three coloured groups. **Automation** (blue) does the thinking, **Planning data**
+(orange) is what it reads and writes, and **Notion dashboard** (green) is what you see.
+
+### Each box
+
+| Box | In plain words | Technically |
+|---|---|---|
+| GitHub Actions | The alarm clock that starts everything | `.github/workflows/revise.yml` |
+| Revision planner | The brain: decides what is due and in what order | `revise.py` |
+| NeetCode and LeetCode | Where your solved problems come from | NeetCode's GitHub sync repo, and first-time LeetCode solves |
+| LeetCode submissions API | Proof that you really revised | Public GraphQL endpoint |
+| Planner configuration | Your preferences | `config.json` |
+| Problem mapping and saved state | A name translator, and the memory | `mapping.json` and `progress.json` |
+| TODAY.md plan | A backup text copy of the list. You never need to open it | Written by the planner on each run |
+| Notion dashboard renderer | The designer that draws the page | `notion.py` |
+| Notion API | The door through which the page is edited | `api.notion.com` |
+| Notion page | Your dashboard | The page in section 2, plus its sub-page |
+
+### Each arrow
+
+| Arrow | From → to | What happens |
+|---|---|---|
+| runs planner | GitHub Actions → planner | Starts `revise.py` on a timer, a button press, or a code change |
+| reads solved problems | planner → NeetCode and LeetCode | Finds new problems and the day each was first solved |
+| fetches submissions | planner → LeetCode API | Gets your latest 20 accepted solves |
+| reads settings | planner → configuration | Username, problems per day, review gaps, time zone |
+| reads and updates tracking | planner → mapping and state | Looks up names, then saves stages and due dates |
+| writes daily plan | planner → TODAY.md | Saves the backup copy |
+| reads planner state and due order | renderer → planner | Uses the planner's saved data, queue order and health score |
+| updates page | renderer → Notion API | Sends the new blocks |
+| replaces dashboard content | renderer → Notion page | Swaps the old dashboard for the new one |
+
+The diagram leaves out two details: the planner asks LeetCode for a problem's name and difficulty
+when `mapping.json` lacks them, and the renderer also draws the **Problem progress** sub-page.
+
+### One update, step by step
+
+```mermaid
+sequenceDiagram
+    participant A as GitHub Actions
+    participant N as NeetCode sync repo
+    participant P as revise.py
+    participant L as LeetCode
+    participant R as notion.py
+    participant D as Notion
+    A->>N: download with full history
+    A->>P: run planner
+    P->>N: which problems, first solved when?
+    P->>L: latest 20 accepted submissions
+    P->>P: add new problems, move dates, order the queue
+    P->>A: save progress.json
+    A->>R: run renderer
+    R->>D: add new dashboard, then remove the old one
+```
+
+### Automation
+
+| Trigger | When it runs |
 |---|---|
-| Streak | Days in a row with at least one revision. Today not yet done does not break it |
-| Solved today / Still due | Done today, and waiting now |
-| Start here / Up next / Rest of the queue | The ordered list from section 7 |
-| Week ahead: when will you be clear | A simulation of following the list at 3, 5 or 8 a day with no new solves |
-| Week ahead: coming back | Which problems return on each of the next 7 days |
-| Weekly report | Revisions and active days in the last 7 days, compared with the week before |
-| Milestones | Total revisions, and problems that reached stage 4 (now waiting 30+ days) |
-| Health breakdown | The five factors, in a closed toggle at the bottom |
-| Problem progress (sub-page) | Every problem: times revised, mastery (20% per stage, 100% at stage 5), next date |
+| Timer (`cron: "23 * * * *"`) | Meant to be hourly. GitHub often delays or skips timed runs |
+| **Run workflow** button | Immediately, when you press it |
+| Push | When `config.json` or `revise.py` changes |
 
-Dots show difficulty: 🟢 Easy, 🟡 Medium, 🔴 Hard.
+Each run checks out this repo and the NeetCode repo, runs `revise.py`, commits the saved state as
+`revision-bot`, then runs `notion.py`. Only one run happens at a time.
 
-## 10. Files
+| Name | Type | Purpose |
+|---|---|---|
+| `NOTION_TOKEN` | secret | Lets the script edit your Notion page |
+| `NOTION_PAGE_ID` | secret | Which page to edit |
+| `NEETCODE_REPO` | variable, optional | Your sync repo, if it has a different name |
+| `NEETCODE_TOKEN` | secret, optional | Read access if the sync repo is private |
+
+Secrets are stored by GitHub and are never written in the code.
+
+### APIs and data sources
+
+**NeetCode** is not called through an API. Its GitHub sync creates files such as
+`Data Structures & Algorithms/two-integer-sum/submission-0.py`, and `git log` gives the dates.
+
+**LeetCode** (`https://leetcode.com/graphql`, public and unofficial, no password):
+
+| Query | Returns | Used for |
+|---|---|---|
+| `recentAcSubmissionList` | Latest 20 accepted: name and time | Detecting revisions and first-time solves |
+| `question` | Number, title, difficulty, topics | Problems missing from `mapping.json` |
+
+**Notion** (`https://api.notion.com/v1`, version `2022-06-28`):
+
+| Call | Used for |
+|---|---|
+| `GET /blocks/{id}/children` | Find the old content and the sub-page |
+| `PATCH /blocks/{id}/children` | Add the new dashboard |
+| `DELETE /blocks/{id}` | Remove the old blocks |
+| `POST /pages` | Create **Problem progress** the first time |
+| `PATCH /pages/{id}` | Set the banner |
+
+Calls are paced to about three per second.
+
+### Files
 
 | File | What it is | Edit it? |
 |---|---|---|
@@ -260,14 +301,11 @@ Dots show difficulty: 🟢 Easy, 🟡 Medium, 🔴 Hard.
 | `config.json` | Your settings | Yes |
 | `mapping.json` | NeetCode to LeetCode names | Rarely |
 | `progress.json` | Saved memory of all problems and reviews | No |
-| `TODAY.md` | Today's list as text | No, it is overwritten |
+| `TODAY.md` | Backup text copy of the list | No, it is overwritten |
 | `.github/workflows/revise.yml` | Automation | Rarely |
 | `banner.png`, `docs/` | Images | |
 
-Only the Python standard library is used, so there is nothing to install.
-
-## 11. Setup
-
+## 7. Setup
 1. On [NeetCode's GitHub page](https://neetcode.io/profile/github), connect GitHub, turn on
    auto-commit with **accepted only**, then run **Bulk Sync**.
 2. Copy this project into your own repo. Set your LeetCode username in `config.json`, and delete
@@ -283,8 +321,7 @@ Only the Python standard library is used, so there is nothing to install.
    page link).
 7. **Actions > Update revision plan > Run workflow**.
 
-## 12. Settings, limits and troubleshooting
-
+## 8. Settings, limits and troubleshooting
 | Setting in `config.json` | Meaning |
 |---|---|
 | `leetcode_username` | Whose submissions to read |
@@ -307,7 +344,7 @@ Only the Python standard library is used, so there is nothing to install.
 | A solved problem is not ticked | Check it was accepted, then press **Run workflow** |
 | Page not updating | Look for a red run in the **Actions** tab and open it |
 | Notion error 401 or 404 | Check the two secrets, and that the connection is added to the page |
-| A new problem is missing | Look under "Not matched to LeetCode" in `TODAY.md` |
+| A new NeetCode problem is missing | Solve it once on LeetCode and it is added from there |
 
 ## Credits
 
