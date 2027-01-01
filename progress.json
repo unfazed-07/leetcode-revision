@@ -8,7 +8,8 @@
    "stage": 1,
    "due": "2027-01-02",
    "last_ts": 1798611647,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "reviewed": "2026-12-30"
   },
   "valid-anagram": {
    "title": "Valid Anagram",
@@ -18,7 +19,8 @@
    "stage": 1,
    "due": "2027-01-02",
    "last_ts": 1798613045,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "reviewed": "2026-12-30"
   },
   "two-sum": {
    "title": "Two Sum",
@@ -28,7 +30,8 @@
    "stage": 1,
    "due": "2027-01-02",
    "last_ts": 1798613277,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "reviewed": "2026-12-30"
   },
   "group-anagrams": {
    "title": "Group Anagrams",
@@ -36,9 +39,10 @@
    "topic": "Arrays & Hashing",
    "solved": "2026-12-27",
    "stage": 1,
-   "due": "2027-01-03",
+   "due": "2027-01-02",
    "last_ts": 1798628911,
-   "difficulty": "Medium"
+   "difficulty": "Medium",
+   "reviewed": "2026-12-30"
   },
   "top-k-frequent-elements": {
    "title": "Top K Frequent Elements",
@@ -46,9 +50,10 @@
    "topic": "Arrays & Hashing",
    "solved": "2026-12-27",
    "stage": 1,
-   "due": "2027-01-04",
+   "due": "2027-01-03",
    "last_ts": 1798713625,
-   "difficulty": "Medium"
+   "difficulty": "Medium",
+   "reviewed": "2026-12-31"
   },
   "product-of-array-except-self": {
    "title": "Product of Array Except Self",
@@ -56,9 +61,10 @@
    "topic": "Arrays & Hashing",
    "solved": "2026-12-27",
    "stage": 1,
-   "due": "2027-01-03",
+   "due": "2027-01-02",
    "last_ts": 1798633179,
-   "difficulty": "Medium"
+   "difficulty": "Medium",
+   "reviewed": "2026-12-30"
   },
   "longest-consecutive-sequence": {
    "title": "Longest Consecutive Sequence",
@@ -66,9 +72,10 @@
    "topic": "Arrays & Hashing",
    "solved": "2026-12-27",
    "stage": 1,
-   "due": "2027-01-03",
+   "due": "2027-01-02",
    "last_ts": 1798632214,
-   "difficulty": "Medium"
+   "difficulty": "Medium",
+   "reviewed": "2026-12-30"
   },
   "valid-palindrome": {
    "title": "Valid Palindrome",
@@ -86,9 +93,10 @@
    "topic": "Two Pointers",
    "solved": "2026-12-28",
    "stage": 1,
-   "due": "2027-01-04",
+   "due": "2027-01-02",
    "last_ts": 1798635243,
-   "difficulty": "Medium"
+   "difficulty": "Medium",
+   "reviewed": "2026-12-30"
   },
   "best-time-to-buy-and-sell-stock": {
    "title": "Best Time to Buy and Sell Stock",
@@ -106,9 +114,10 @@
    "topic": "Sliding Window",
    "solved": "2026-12-28",
    "stage": 1,
-   "due": "2027-01-04",
+   "due": "2027-01-02",
    "last_ts": 1798634565,
-   "difficulty": "Medium"
+   "difficulty": "Medium",
+   "reviewed": "2026-12-30"
   },
   "reverse-linked-list": {
    "title": "Reverse Linked List",
@@ -146,9 +155,10 @@
    "topic": "Trees",
    "solved": "2026-12-29",
    "stage": 1,
-   "due": "2027-01-05",
+   "due": "2027-01-03",
    "last_ts": 1798701129,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "reviewed": "2026-12-31"
   },
   "binary-tree-preorder-traversal": {
    "title": "Binary Tree Preorder Traversal",
@@ -156,9 +166,10 @@
    "topic": "Trees",
    "solved": "2026-12-29",
    "stage": 1,
-   "due": "2027-01-05",
+   "due": "2027-01-03",
    "last_ts": 1798700596,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "reviewed": "2026-12-31"
   },
   "binary-tree-postorder-traversal": {
    "title": "Binary Tree Postorder Traversal",
@@ -166,9 +177,10 @@
    "topic": "Trees",
    "solved": "2026-12-29",
    "stage": 1,
-   "due": "2027-01-06",
+   "due": "2027-01-03",
    "last_ts": 1798700296,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "reviewed": "2026-12-31"
   },
   "invert-binary-tree": {
    "title": "Invert Binary Tree",
@@ -186,9 +198,10 @@
    "topic": "Trees",
    "solved": "2026-12-29",
    "stage": 1,
-   "due": "2027-01-05",
+   "due": "2027-01-03",
    "last_ts": 1798716684,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "reviewed": "2026-12-31"
   },
   "diameter-of-binary-tree": {
    "title": "Diameter of Binary Tree",
@@ -196,9 +209,10 @@
    "topic": "Trees",
    "solved": "2026-12-30",
    "stage": 1,
-   "due": "2027-01-07",
+   "due": "2027-01-03",
    "last_ts": 1798716290,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "reviewed": "2026-12-31"
   },
   "balanced-binary-tree": {
    "title": "Balanced Binary Tree",
@@ -206,9 +220,10 @@
    "topic": "Trees",
    "solved": "2026-12-30",
    "stage": 1,
-   "due": "2027-01-06",
+   "due": "2027-01-03",
    "last_ts": 1798702459,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "reviewed": "2026-12-31"
   },
   "same-tree": {
    "title": "Same Tree",
@@ -216,9 +231,10 @@
    "topic": "Trees",
    "solved": "2026-12-30",
    "stage": 1,
-   "due": "2027-01-06",
+   "due": "2027-01-03",
    "last_ts": 1798698321,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "reviewed": "2026-12-31"
   },
   "reorder-list": {
    "title": "Reorder List",
@@ -247,6 +263,26 @@
    "solved": "2026-12-31",
    "stage": 0,
    "due": "2027-01-01",
+   "last_ts": 0,
+   "difficulty": "Medium"
+  },
+  "majority-element": {
+   "title": "Majority Element",
+   "num": 169,
+   "topic": "Arrays & Hashing",
+   "solved": "2027-01-01",
+   "stage": 0,
+   "due": "2027-01-02",
+   "last_ts": 0,
+   "difficulty": "Easy"
+  },
+  "maximum-subarray": {
+   "title": "Maximum Subarray",
+   "num": 53,
+   "topic": "Greedy",
+   "solved": "2027-01-01",
+   "stage": 0,
+   "due": "2027-01-02",
    "last_ts": 0,
    "difficulty": "Medium"
   }
@@ -378,5 +414,7 @@
   "2026-12-30": 19,
   "2026-12-31": 14,
   "2027-01-01": 9
- }
+ },
+ "schema": 2,
+ "unmapped": []
 }
