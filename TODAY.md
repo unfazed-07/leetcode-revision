@@ -1,13 +1,13 @@
 # Revise on LeetCode: 01 Jan 2027
 
-Solved today: 0 · Still due: 9 · Streak: 2 day(s) · Tracked: 27
+Solved today: 0 · Still due: 9 · Streak: 2 day(s) · Tracked: 28
 
 ## Revision health
 
 🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜⬜⬜ 66%
 
 ```
-Backlog             30%  ███████░░░  76%
+Backlog             30%  ███████░░░  77%
 Follow-through      25%  ██████░░░░  64%
 Consistency         20%  ██░░░░░░░░  29%
 New-problem pickup  15%  ██████████ 100%
@@ -19,20 +19,19 @@ Memory depth        10%  ██████░░░░  65%
 - [ ] [39. Combination Sum](https://leetcode.com/problems/combination-sum/) · review 1
 - [ ] [78. Subsets](https://leetcode.com/problems/subsets/) · review 1
 - [ ] [121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) · review 1 · 3 days late
+- [ ] [21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/) · review 1 · 2 days late
+- [ ] [125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) · review 1
 
 ## Then continue in this order
 
-- [ ] [125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) · review 1 · 3 days late
-- [ ] [143. Reorder List](https://leetcode.com/problems/reorder-list/) · review 1
-- [ ] [21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/) · review 1 · 2 days late
-- [ ] [226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/) · review 1 · 2 days late
 - [ ] [141. Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/) · review 1 · 2 days late
+- [ ] [143. Reorder List](https://leetcode.com/problems/reorder-list/) · review 1
+- [ ] [226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/) · review 1 · 2 days late
 - [ ] [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) · review 1 · 2 days late
 
-## Newly solved, due tomorrow
+## Parked until there is room (optional)
 
-- [ ] [169. Majority Element](https://leetcode.com/problems/majority-element/) · review 1 · practice only
-- [ ] [53. Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) · review 1 · practice only
+- [ ] [152. Maximum Product Subarray](https://leetcode.com/problems/maximum-product-subarray/) · parked · counts from the day after solving
 
 ## Ahead of schedule (optional)
 

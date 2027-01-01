@@ -83,9 +83,10 @@
    "topic": "Two Pointers",
    "solved": "2026-12-28",
    "stage": 0,
-   "due": "2026-12-29",
+   "due": "2027-01-01",
    "last_ts": 0,
-   "difficulty": "Easy"
+   "difficulty": "Easy",
+   "gap": 1
   },
   "container-with-most-water": {
    "title": "Container With Most Water",
@@ -285,6 +286,16 @@
    "due": "2027-01-02",
    "last_ts": 0,
    "difficulty": "Medium"
+  },
+  "maximum-product-subarray": {
+   "title": "Maximum Product Subarray",
+   "num": 152,
+   "topic": "1-D Dynamic Programming",
+   "solved": "2027-01-01",
+   "stage": 0,
+   "due": "9998-12-31",
+   "last_ts": 0,
+   "difficulty": "Medium"
   }
  },
  "history": [
@@ -362,7 +373,9 @@
   "slugs": [
    "combination-sum",
    "subsets",
-   "best-time-to-buy-and-sell-stock"
+   "best-time-to-buy-and-sell-stock",
+   "merge-two-sorted-lists",
+   "valid-palindrome"
   ]
  },
  "health_since": "2026-12-30",
@@ -415,6 +428,9 @@
   "2026-12-31": 14,
   "2027-01-01": 9
  },
- "schema": 2,
- "unmapped": []
+ "schema": 3,
+ "unmapped": [],
+ "admitted_on": "2027-01-01",
+ "mode": "busy",
+ "credit": 0.25
 }
