@@ -6,6 +6,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 GRACE_DAYS = 7  # a review later than its gap (and than this) repeats the gap instead of moving up
 ROOT_DATA = "data"  # append-only record of everything the planner has seen
+PARKED = "9998-12-31"  # due date of a problem waiting for room: never due, never overdue
+# Review gaps by load. The more new problems arrive, the fewer and wider the reviews, so more
+# problems fit in the same daily budget. "normal" Medium/Hard uses intervals_days from config.json.
+LADDERS = {"normal": {"Easy": [1, 3, 7, 14, 30]},
+           "busy": {"Easy": [1, 7, 30], "other": [1, 4, 12, 30, 60]},
+           "heavy": {"Easy": [2, 21], "other": [2, 7, 21, 60]}}
+REVIEWS_EACH = {"normal": 5, "busy": 4, "heavy": 3}  # rough reviews a new problem costs
 RETIRED = "9999-12-31"  # due date of a learned Easy problem
 MASTERED_STAGE = 5  # on-time reviews: after 1, 3, 7, 14 and 30 day gaps
 LEVEL_WEIGHT = {"Easy": 1, "Medium": 2, "Hard": 3}  # how much a problem counts in revision health
@@ -65,20 +72,94 @@ def leetcode_recent(username):
     return subs
 
 
+def ladder(p, mode, gaps):
+    easy = p.get("difficulty") == "Easy"
+    return LADDERS[mode]["Easy"] if easy else LADDERS[mode].get("other", gaps)
+
+
 def gap_of(p, gaps):
-    return gaps[min(p["stage"], len(gaps) - 1)]
+    """The gap this problem was actually given; a change of load never moves a set date."""
+    return p.get("gap") or gaps[min(p["stage"], len(gaps) - 1)]
+
+
+def active(problems):
+    return {s: p for s, p in problems.items() if p["due"] != PARKED}
+
+
+def new_rate(problems, today, days=14):
+    if not problems:
+        return 0
+    first = date.fromisoformat(min(p["solved"] for p in problems.values()))
+    window = max(7, min(days, (today - first).days + 1))
+    start = (today - timedelta(days=window - 1)).isoformat()
+    return sum(p["solved"] >= start for p in problems.values()) / window
+
+
+def load_mode(problems, today, budget):
+    demand = new_rate(problems, today) * REVIEWS_EACH["normal"] / budget
+    return "normal" if demand <= 1 else "busy" if demand <= 2.5 else "heavy"
+
+
+def admission_order(problems):
+    """Parked problems, most worth reviewing first: harder, then a thinner topic, then newer."""
+    covered = {}
+    for p in active(problems).values():
+        covered[p["topic"]] = covered.get(p["topic"], 0) + 1
+    level = lambda p: min(2, LEVEL_WEIGHT.get(p.get("difficulty"), 2))
+    parked = [(s, p) for s, p in problems.items() if p["due"] == PARKED]
+    parked.sort(key=lambda x: x[1]["solved"], reverse=True)
+    parked.sort(key=lambda x: (-level(x[1]), covered.get(x[1]["topic"], 0)))
+    return [s for s, _ in parked]
+
+
+def admit(state, today, cfg):
+    """Once a day, let in as many parked problems as the daily budget can carry."""
+    now, problems = today.isoformat(), state["problems"]
+    if state.get("admitted_on") == now:
+        return
+    state["admitted_on"] = now
+    budget, gaps = cfg["problems_per_day"], cfg["intervals_days"]
+    mode = state["mode"] = load_mode(problems, today, budget)
+    share = budget / REVIEWS_EACH[mode]
+    credit = min(state.get("credit", 0) + share, budget)
+    due = sum(p["due"] <= now for p in problems.values())
+    for slug in admission_order(problems):
+        p = problems[slug]
+        if credit < 1 or due >= 2 * budget:  # a pile-up closes the door until it shrinks
+            break
+        if p["solved"] >= now:
+            continue
+        p["gap"] = ladder(p, mode, gaps)[0]
+        p["due"] = max(now, (date.fromisoformat(p["solved"]) + timedelta(days=p["gap"])).isoformat())
+        credit -= 1
+        due += p["due"] <= now
+    state["credit"] = round(credit, 2)
+
+
+def trim_backlog(state, today, cfg):
+    """One-time: park never-reviewed problems beyond one day's budget."""
+    if state.get("schema") == 3:
+        return
+    state["schema"] = 3
+    now, problems = today.isoformat(), state.get("problems", {})
+    picked = state.get("plan", {}).get("slugs", [])
+    waiting = [s for s, p in problems.items() if p["stage"] == 0 and p["due"] <= now and s not in picked]
+    waiting.sort(key=lambda s: problems[s]["solved"], reverse=True)
+    waiting.sort(key=lambda s: -LEVEL_WEIGHT.get(problems[s].get("difficulty"), 2))
+    for slug in waiting[cfg["problems_per_day"]:]:
+        problems[slug]["due"] = PARKED
 
 
 def window_opens(p, gaps):
     """First day a solve counts as this review: up to a quarter of the gap before it is due."""
-    if p["due"] == RETIRED:
-        return RETIRED
+    if p["due"] >= PARKED:
+        return p["due"]
     return (date.fromisoformat(p["due"]) - timedelta(days=gap_of(p, gaps) // 4)).isoformat()
 
 
 def restore_due_dates(state, gaps):
     """One-time: undo dates that the old daily cap pushed later."""
-    if state.get("schema") == 2:
+    if state.get("schema", 1) >= 2:
         return
     for slug, p in state.get("problems", {}).items():
         if p["due"] == RETIRED:
@@ -99,6 +180,7 @@ def restore_due_dates(state, gaps):
 def update(state, solved, recent, mapping, cfg, today, tz, lookup=None, events=None):
     gaps = cfg["intervals_days"]
     restore_due_dates(state, gaps)
+    trim_backlog(state, today, cfg)
     problems = state.setdefault("problems", {})
     history = state.setdefault("history", [])
     since = state.setdefault("health_since", today.isoformat())
@@ -113,10 +195,9 @@ def update(state, solved, recent, mapping, cfg, today, tz, lookup=None, events=N
             continue
         if info["premium"] and cfg["skip_premium"]:
             continue
-        due = date.fromisoformat(first) + timedelta(days=gaps[0])
         problems.setdefault(info["slug"], {
             "title": info["title"], "num": info["num"], "topic": info["topic"],
-            "solved": first, "stage": 0, "due": due.isoformat(), "last_ts": 0})
+            "solved": first, "stage": 0, "due": PARKED, "last_ts": 0})
     for info in mapping.values():
         if info["slug"] in problems and info.get("difficulty"):
             problems[info["slug"]]["difficulty"] = info["difficulty"]
@@ -137,7 +218,7 @@ def update(state, solved, recent, mapping, cfg, today, tz, lookup=None, events=N
                 p = problems[slug] = {
                     "title": info["title"], "num": info["num"], "topic": info["topic"],
                     "solved": now, "stage": 0, "last_ts": ts, "source": "leetcode",
-                    "due": (day + timedelta(days=gaps[0])).isoformat()}
+                    "due": PARKED}
                 if info.get("difficulty"):
                     p["difficulty"] = info["difficulty"]
                 events.append({"ts": ts, "date": now, "slug": slug, "kind": "new", "due_after": p["due"]})
@@ -148,6 +229,8 @@ def update(state, solved, recent, mapping, cfg, today, tz, lookup=None, events=N
         event = {"ts": ts, "date": now, "slug": slug, "kind": "practice",
                  "stage_before": p["stage"], "due_before": p["due"]}
         events.append(event)
+        if p["due"] == PARKED and now > p["solved"]:
+            p["due"] = now  # you chose to revise it, so it joins the rotation
         if now == p["solved"] or now < window_opens(p, gaps):
             continue
         late = (day - date.fromisoformat(p["due"])).days
@@ -157,8 +240,11 @@ def update(state, solved, recent, mapping, cfg, today, tz, lookup=None, events=N
         if not held:
             p["stage"] += 1
         p["reviewed"] = now
-        p["due"] = (day + timedelta(days=gap_of(p, gaps))).isoformat()
-        if p.get("difficulty") == "Easy" and p["stage"] >= MASTERED_STAGE:
+        mode = state.get("mode") or load_mode(problems, today, cfg["problems_per_day"])
+        steps = ladder(p, mode, gaps)
+        p["gap"] = steps[min(p["stage"], len(steps) - 1)]
+        p["due"] = (day + timedelta(days=p["gap"])).isoformat()
+        if p.get("difficulty") == "Easy" and p["stage"] >= len(steps):
             p["due"] = RETIRED
         history.append({"date": now, "slug": slug})
         event.update(kind="review_held" if held else "review", days_late=late,
@@ -166,6 +252,7 @@ def update(state, solved, recent, mapping, cfg, today, tz, lookup=None, events=N
 
     # "Start here" is fixed once picked, so finishing it does not pull in more. Reviews already done
     # before the first run of the day fill their places.
+    admit(state, today, cfg)
     now = today.isoformat()
     per_day = cfg["problems_per_day"]
     plan = state.get("plan", {})
@@ -229,22 +316,11 @@ def queue(problems, now, gaps, start=0):
     return order
 
 
-def pace(problems, history, today, days=14):
-    """(new problems a day, reviews a day, reviews a day needed to keep up) over recent days."""
-    if not problems:
-        return 0, 0, 0
-    first = date.fromisoformat(min(p["solved"] for p in problems.values()))
-    window = max(7, min(days, (today - first).days + 1))
-    start = (today - timedelta(days=window - 1)).isoformat()
-    new = sum(p["solved"] >= start for p in problems.values()) / window
-    done = len({(h["date"], h["slug"]) for h in history if h["date"] >= start}) / window
-    # Each problem needs MASTERED_STAGE reviews to reach the long gaps.
-    return round(new, 1), round(done, 1), math.ceil(new * MASTERED_STAGE)
-
-
 def status(p, now, gaps):
     """Short note beside a problem still to be solved."""
     note = f"review {p['stage'] + 1}"
+    if p["due"] == PARKED:
+        return "parked · counts from the day after solving"
     if p["due"] <= now:
         late = days_late(p, now)
         return note + (f" · {late} days late" if late > 1 else "")
@@ -252,6 +328,8 @@ def status(p, now, gaps):
 
 
 def when(p):
+    if p["due"] == PARKED:
+        return "parked"
     return "learned, no more repeats" if p["due"] == RETIRED else f"next on {date.fromisoformat(p['due']):%d %b}"
 
 
@@ -321,7 +399,7 @@ def health(state, today, cfg):
 
     A factor without data is left out and the other weights are scaled up.
     """
-    problems, now = state["problems"], today.isoformat()
+    problems, now = active(state["problems"]), today.isoformat()
     gaps, per_day = cfg["intervals_days"], cfg["problems_per_day"]
     since = state.get("health_since", now)
     ago = lambda n: (today - timedelta(days=n)).isoformat()
@@ -380,7 +458,8 @@ def health(state, today, cfg):
     depth = []
     for slug, p in problems.items():
         age = days_between(max(p["solved"], since), now)
-        possible = sum(sum(gaps[:i + 1]) <= age for i in range(MASTERED_STAGE))
+        steps = ladder(p, state.get("mode", "normal"), gaps)[:MASTERED_STAGE]
+        possible = sum(sum(steps[:i + 1]) <= age for i in range(len(steps)))
         if possible:
             depth.append((slug, min(1, p["stage"] / possible)))
 
@@ -419,9 +498,9 @@ def render(state, unmapped, cfg, today):
                 f"(https://leetcode.com/problems/{slug}/) · {note}")
 
     due = [s for s in queue(problems, now, gaps, len(set(picked) | set(done))) if s not in picked and s not in done]
-    new = [s for s, p in problems.items() if p["solved"] == now and s not in done]
+    new = [s for s, p in problems.items() if p["due"] == PARKED and s not in done]
     ahead = sorted((s for s, p in problems.items()
-                    if RETIRED > p["due"] > now and p["solved"] < now and s not in done and s not in picked),
+                    if PARKED > p["due"] > now and p["solved"] < now and s not in done and s not in picked),
                    key=lambda s: (problems[s]["due"], problems[s]["num"]))[:5]
     lines = [f"# Revise on LeetCode: {today:%d %b %Y}", "",
              f"Solved today: {len(done)} · Still due: {len(due) + sum(s not in done for s in picked)}"
@@ -430,7 +509,7 @@ def render(state, unmapped, cfg, today):
     sections = [("Start here", picked),
                 ("Then continue in this order", due[:40]),
                 ("Also solved today", [s for s in done if s not in picked]),
-                ("Newly solved, due tomorrow", new[:15]),
+                ("Parked until there is room (optional)", new[:15]),
                 ("Ahead of schedule (optional)", ahead)]
     for title, slugs in sections:
         if slugs:

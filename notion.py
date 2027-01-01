@@ -118,7 +118,7 @@ def forecast(state, cfg, today, waiting):
         return block("callout", text("Nothing is waiting. You are fully caught up.", bold=True),
                      icon={"type": "emoji", "emoji": "🏁"}, color="purple_background")
     parts = [text(f"{plural(waiting, 'problem')} waiting. When will you be clear?\n", bold=True)]
-    for pace in (cfg["problems_per_day"], 5, 8):
+    for pace in (cfg["problems_per_day"], cfg["problems_per_day"] + 3, cfg["problems_per_day"] + 5):
         day = clear_date(state, cfg, today, pace)
         when = "more than 60 days" if day is None else "today" if day == today else f"{day:%a %d %b}"
         parts += [text(f"{pace} a day  →  "), text(f"{when}\n", bold=True)]
@@ -141,16 +141,19 @@ def returning(problems, today):
 
 
 def keeping_up(state, cfg, today):
-    """Is the pace of new problems one the reviews can follow?"""
-    new, done, need = revise.pace(state["problems"], state["history"], today)
-    planned = cfg["problems_per_day"]
-    behind = need > max(done, planned)
-    advice = ("To keep up: revise more, or add new problems more slowly." if behind
-              else "Your revision pace can keep up.")
-    return block("callout", text("New vs. revision pace\n", bold=True),
-                 text(f"New: {new} a day  ·  Revised: {done} a day\n"),
-                 text(f"Needed to keep up: about {need} a day\n", bold=True), text(advice),
-                 icon={"type": "emoji", "emoji": "⚖️"}, color="orange_background" if behind else "green_background")
+    """How heavy the load is, and what the planner is doing about it."""
+    mode = state.get("mode", "normal")
+    new = revise.new_rate(state["problems"], today)
+    parked = sum(p["due"] == revise.PARKED for p in state["problems"].values())
+    title, colour, advice = {
+        "normal": ("Load: normal", "green", "Every new problem gets the full set of reviews."),
+        "busy": ("Load: busy", "yellow", "Gaps are wider and Easy problems need fewer reviews."),
+        "heavy": ("Load: heavy", "orange", "Widest gaps, fewest reviews. Harder problems get in first."),
+    }[mode]
+    return block("callout", text(title + "\n", bold=True),
+                 text(f"New: {new:.1f} a day  ·  Daily budget: {cfg['problems_per_day']}\n"),
+                 text(advice + "\n"), text(f"Parked: {parked}. They are not overdue.", bold=True),
+                 icon={"type": "emoji", "emoji": "⚖️"}, color=colour + "_background")
 
 
 def header(cfg, today, progress_id=None, now=None, missed=False):
@@ -200,9 +203,9 @@ def build(state, cfg, progress_id=None):
     queue = [s for s in revise.queue(problems, now, cfg["intervals_days"], len(set(picked) | set(done_today)))
              if s not in picked and s not in done_today]
     due_count = len(queue) + sum(s not in done_today for s in picked)
-    new = [s for s, p in problems.items() if p["solved"] == now and s not in done_today]
+    new = [s for s in revise.admission_order(problems) if s not in done_today]
     ahead = sorted((s for s, p in problems.items()
-                    if revise.RETIRED > p["due"] > now and p["solved"] < now and s not in done_today and s not in picked),
+                    if revise.PARKED > p["due"] > now and p["solved"] < now and s not in done_today and s not in picked),
                    key=lambda s: (problems[s]["due"], problems[s]["num"]))[:5]
 
     score, factors = revise.health(state, today, cfg)
@@ -217,7 +220,8 @@ def build(state, cfg, progress_id=None):
         [card("⏳", "purple_background", "Still due", str(due_count),
               "Waiting for review")])
 
-    left = [bar_heading("🎯 Start here", "blue")]
+    left = [bar_heading("🎯 Start here", "blue"),
+            block("paragraph", text("This is the whole job for today. Anything below is optional."))]
     left += [task(s) for s in picked] or [block("paragraph", text("Nothing due right now."))]
 
     upnext, rest = queue[:8], queue[8:]
@@ -238,7 +242,7 @@ def build(state, cfg, progress_id=None):
               block("divider"), columns(left, right), block("divider")]
     for title, slugs in (("Rest of the queue", rest[:40]),
                          ("Also solved today", [s for s in done_today if s not in picked]),
-                         ("Newly solved, due tomorrow", new[:40]),
+                         ("Parked until there is room", new[:40]),
                          ("Ahead of schedule (optional)", ahead)):
         if slugs:
             total = len(rest) if title == "Rest of the queue" else len(slugs)
@@ -267,7 +271,8 @@ def build_progress(state):
     times = {}
     for _, slug in solves(state):
         times[slug] = times.get(slug, 0) + 1
-    mastery = {s: 20 * min(p["stage"], revise.MASTERED_STAGE) for s, p in problems.items()}
+    mastery = {s: 100 if p["due"] == revise.RETIRED else 20 * min(p["stage"], revise.MASTERED_STAGE)
+               for s, p in problems.items()}
     average = round(sum(mastery.values()) / len(mastery)) if mastery else 0
     learned = sum(m == 100 for m in mastery.values())
     blocks = [block("callout",
@@ -284,7 +289,8 @@ def build_progress(state):
         rows = []
         for s in slugs:
             p, m = problems[s], mastery[s]
-            nxt = "Learned ✅" if p["due"] == revise.RETIRED else f"{date.fromisoformat(p['due']):%d %b}"
+            nxt = ("Learned ✅" if p["due"] == revise.RETIRED else "Parked" if p["due"] == revise.PARKED
+                   else f"{date.fromisoformat(p['due']):%d %b}")
             rows.append([text(f"{p['num']}. {p['title']}", f"https://leetcode.com/problems/{s}/"),
                          level or "?", f"{times.get(s, 0)}×", f"{'▰' * (m // 20)}{'▱' * (5 - m // 20)} {m}%", nxt])
         blocks.append(block("heading_3", text(f"{dot} {level or 'Unknown'} ({len(slugs)})")))

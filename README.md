@@ -119,7 +119,23 @@ Example, solving on time every time: solved 1 Jan, then reviews on 2 Jan, 5 Jan,
 - **Very late** (later than the gap, and more than 7 days): it counts, but the gap repeats.
 - **Due dates never move to hide a backlog.** What you do not reach stays due and shows as late.
 - **Easy problems** retire after stage 5. **Medium and Hard** keep returning every 60 days.
-- **First-time LeetCode solve:** added as a new problem, due the next day.
+- **First-time LeetCode solve:** added as a new problem, subject to load control.
+
+### Load control
+
+`problems_per_day` (now 5) is the daily budget: **Start here** is the whole job. The planner reads
+your pace of new problems over the last 14 days:
+
+| Load | About | Easy gaps (days) | Medium and Hard gaps (days) |
+|---|---|---|---|
+| Normal | up to 1 new a day | 1, 3, 7, 14, 30, then retired | 1, 3, 7, 14, 30, 60 |
+| Busy | up to 2.5 | 1, 7, 30, then retired | 1, 4, 12, 30, 60 |
+| Heavy | more | 2, 21, then retired | 2, 7, 21, 60 |
+
+(The thresholds are for a budget of 5.) Problems the budget cannot carry are **parked**: never due,
+never overdue. They are let in harder first, thinner topic first, then newest, and none are let in
+while ten or more are due. Solving a parked problem on LeetCode brings it into the rotation.
+A change of load sets later gaps only; dates already given stay.
 
 ### Queue order
 
