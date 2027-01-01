@@ -252,10 +252,12 @@
    "num": 78,
    "topic": "Backtracking",
    "solved": "2026-12-31",
-   "stage": 0,
-   "due": "2027-01-01",
-   "last_ts": 0,
-   "difficulty": "Medium"
+   "stage": 1,
+   "due": "2027-01-05",
+   "last_ts": 1798822202,
+   "difficulty": "Medium",
+   "reviewed": "2027-01-01",
+   "gap": 4
   },
   "combination-sum": {
    "title": "Combination Sum",
@@ -291,6 +293,16 @@
    "title": "Maximum Product Subarray",
    "num": 152,
    "topic": "1-D Dynamic Programming",
+   "solved": "2027-01-01",
+   "stage": 0,
+   "due": "9998-12-31",
+   "last_ts": 0,
+   "difficulty": "Medium"
+  },
+  "majority-element-ii": {
+   "title": "Majority Element II",
+   "num": 229,
+   "topic": "Arrays & Hashing",
    "solved": "2027-01-01",
    "stage": 0,
    "due": "9998-12-31",
@@ -366,6 +378,10 @@
   {
    "date": "2026-12-31",
    "slug": "maximum-depth-of-binary-tree"
+  },
+  {
+   "date": "2027-01-01",
+   "slug": "subsets"
   }
  ],
  "plan": {
@@ -420,6 +436,12 @@
    "slug": "maximum-depth-of-binary-tree",
    "due": "2026-12-30",
    "done": "2026-12-31",
+   "stage": 0
+  },
+  {
+   "slug": "subsets",
+   "due": "2027-01-01",
+   "done": "2027-01-01",
    "stage": 0
   }
  ],
