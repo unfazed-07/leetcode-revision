@@ -391,13 +391,13 @@
   }
  ],
  "plan": {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "slugs": [
-   "combination-sum",
-   "subsets",
+   "maximum-subarray",
+   "group-anagrams",
    "best-time-to-buy-and-sell-stock",
-   "merge-two-sorted-lists",
-   "valid-palindrome"
+   "majority-element",
+   "merge-two-sorted-lists"
   ]
  },
  "health_since": "2026-12-30",
@@ -460,11 +460,12 @@
  "load": {
   "2026-12-30": 19,
   "2026-12-31": 14,
-  "2027-01-01": 9
+  "2027-01-01": 9,
+  "2027-01-02": 17
  },
  "schema": 3,
  "unmapped": [],
- "admitted_on": "2027-01-01",
+ "admitted_on": "2027-01-02",
  "mode": "busy",
- "credit": 0.25
+ "credit": 1.5
 }
