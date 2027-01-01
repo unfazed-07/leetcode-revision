@@ -113,27 +113,30 @@ Example, solving on time every time: solved 1 Jan, then reviews on 2 Jan, 5 Jan,
 
 ### Rules
 
-- **On or after the due date:** the stage goes up and the gap grows.
-- **Early:** the stage stays. The current gap restarts if that gives a later date.
+- **When a solve counts:** on or after the due date, or up to a quarter of the gap early (for
+  example 3 days early on a 14-day gap). Never on the day you first solved the problem.
+- **Earlier than that:** practice. It is logged and changes nothing.
+- **Very late** (later than the gap, and more than 7 days): it counts, but the gap repeats.
+- **Due dates never move to hide a backlog.** What you do not reach stays due and shows as late.
 - **Easy problems** retire after stage 5. **Medium and Hard** keep returning every 60 days.
-- **First-time LeetCode solve:** added as a new problem, due the next day. That solve is not counted
-  as a revision.
-
-### Daily cap
-
-No future day holds more than `problems_per_day` scheduled reviews. Extras move to the next day,
-starting with those on the longest gaps. First reviews of new solves never move, so a day with many
-new solves can exceed the cap.
+- **First-time LeetCode solve:** added as a new problem, due the next day.
 
 ### Queue order
 
-1. **New solves from yesterday** (last day to count as picked up on time).
-2. **Other reviews still on time** (due today or yesterday): last chance first, then harder ones.
-3. **Overdue backlog**, by `days late ÷ current gap`. Three days late on a 3-day gap is more urgent
-   than three days late on a 30-day gap.
+Due problems are split into three groups, and the queue takes one from each in turn:
 
-**Start here** takes the first `problems_per_day`, and always keeps one place for the backlog so it
-keeps shrinking. It is picked once a day, so finishing it does not pull in more.
+1. **New:** solved in the last two days, not yet reviewed. Harder first.
+2. **Memory:** reviewed before. Closest to on time first (`days late ÷ gap`), as these are the
+   easiest to save.
+3. **Waiting:** never reviewed and getting old. Longest waiting first.
+
+An empty group gives up its turn. Two problems of one topic are then kept apart where possible,
+and topics are not shown next to problems, so you have to work out the method yourself.
+
+**Start here** is the first `problems_per_day` of the queue. It is picked once a day.
+
+No order can make up for too few reviews. Each problem needs five to reach the long gaps, so the
+dashboard compares your pace of new problems with your pace of revision.
 
 ## 5. The revision meter
 One number from 0 to 100 that answers: **am I keeping up?**
@@ -243,7 +246,7 @@ sequenceDiagram
     P->>N: which problems, first solved when?
     P->>L: latest 20 accepted submissions
     P->>P: add new problems, move dates, order the queue
-    P->>A: save progress.json
+    P->>A: save progress.json and data/
     A->>R: run renderer
     R->>D: add new dashboard, then remove the old one
 ```
@@ -254,7 +257,7 @@ sequenceDiagram
 |---|---|
 | Timer (`cron: "23 * * * *"`) | Meant to be hourly. GitHub often delays or skips timed runs |
 | **Run workflow** button | Immediately, when you press it |
-| Push | When `config.json` or `revise.py` changes |
+| Push | When `config.json`, `revise.py` or `notion.py` changes |
 
 Each run checks out this repo and the NeetCode repo, runs `revise.py`, commits the saved state as
 `revision-bot`, then runs `notion.py`. Only one run happens at a time.
@@ -301,6 +304,7 @@ Calls are paced to about three per second.
 | `config.json` | Your settings | Yes |
 | `mapping.json` | NeetCode to LeetCode names | Rarely |
 | `progress.json` | Saved memory of all problems and reviews | No |
+| `data/` | Every submission seen, every schedule change, one summary per day | No |
 | `TODAY.md` | Backup text copy of the list | No, it is overwritten |
 | `.github/workflows/revise.yml` | Automation | Rarely |
 | `banner.png`, `docs/` | Images | |
@@ -325,7 +329,7 @@ Calls are paced to about three per second.
 | Setting in `config.json` | Meaning |
 |---|---|
 | `leetcode_username` | Whose submissions to read |
-| `problems_per_day` | Size of **Start here**, daily target and daily cap |
+| `problems_per_day` | Size of **Start here**, and daily target |
 | `intervals_days` | The review gaps |
 | `timezone_offset_minutes` | 330 is India time |
 | `skip_premium` | Leave out LeetCode Premium problems from NeetCode |

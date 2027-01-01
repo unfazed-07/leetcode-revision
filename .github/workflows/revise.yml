@@ -4,7 +4,7 @@ on:
     - cron: "23 * * * *"   # every hour
   workflow_dispatch:
   push:
-    paths: [config.json, revise.py]
+    paths: [config.json, revise.py, notion.py]
 permissions:
   contents: write
 concurrency: revise
@@ -24,7 +24,7 @@ jobs:
         run: |
           git config user.name "revision-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add TODAY.md progress.json
+          git add TODAY.md progress.json data
           git diff --cached --quiet || { git commit -m "Update revision plan" && git pull --rebase && git push; }
       - name: Show the plan in Notion
         run: python3 notion.py

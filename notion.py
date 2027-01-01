@@ -52,15 +52,6 @@ def solves(state):
     return {(h["date"], h["slug"]) for h in state["history"]}
 
 
-def best_streak(days):
-    best = run = 0
-    previous = None
-    for day in sorted(map(date.fromisoformat, days)):
-        run = run + 1 if previous and (day - previous).days == 1 else 1
-        best, previous = max(best, run), day
-    return best
-
-
 def milestone(emoji, colour, title, meaning, value, steps):
     """A goal card: what it means, a bar, and how far is left."""
     target = next((s for s in steps if s > value), None)
@@ -112,7 +103,7 @@ def clear_date(state, cfg, today, per_day, horizon=60):
         now = day.isoformat()
         revise.update(sim, {}, [], {}, cfg, day, tz)
         done = {h["slug"] for h in sim["history"] if h["date"] == now}
-        todo = [s for s in revise.due_order(sim["problems"], now, cfg["intervals_days"]) if s not in done]
+        todo = [s for s in revise.queue(sim["problems"], now, cfg["intervals_days"]) if s not in done]
         todo.sort(key=lambda s: s not in sim["plan"]["slugs"])  # Start here first
         noon = int(datetime.combine(day, clock(12), tz).timestamp())
         solved = [{"titleSlug": s, "timestamp": noon + j}
@@ -149,7 +140,20 @@ def returning(problems, today):
     return block("callout", *parts, icon={"type": "emoji", "emoji": "🔁"}, color="gray_background")
 
 
-def header(cfg, today, progress_id=None, now=None):
+def keeping_up(state, cfg, today):
+    """Is the pace of new problems one the reviews can follow?"""
+    new, done, need = revise.pace(state["problems"], state["history"], today)
+    planned = cfg["problems_per_day"]
+    behind = need > max(done, planned)
+    advice = ("To keep up: revise more, or add new problems more slowly." if behind
+              else "Your revision pace can keep up.")
+    return block("callout", text("New vs. revision pace\n", bold=True),
+                 text(f"New: {new} a day  ·  Revised: {done} a day\n"),
+                 text(f"Needed to keep up: about {need} a day\n", bold=True), text(advice),
+                 icon={"type": "emoji", "emoji": "⚖️"}, color="orange_background" if behind else "green_background")
+
+
+def header(cfg, today, progress_id=None, now=None, missed=False):
     """Date, when the page was last drawn, and links."""
     tz = timezone(timedelta(minutes=cfg["timezone_offset_minutes"]))
     now = now or datetime.now(tz)
@@ -161,6 +165,8 @@ def header(cfg, today, progress_id=None, now=None):
     if progress_id:
         parts += [text("   ·   "), text("📈 Problem progress",
                   "https://www.notion.so/" + progress_id.replace("-", ""), bold=True)]
+    if missed:
+        parts.append(text("\nMore than 20 submissions since the last update, so some may be missing."))
     return block("callout", *parts, icon={"type": "emoji", "emoji": "🧠"}, color="gray_background")
 
 
@@ -183,15 +189,15 @@ def build(state, cfg, progress_id=None):
 
     def task(slug):
         p, finished = problems[slug], slug in done_today
-        note = revise.when(p) if finished else f"review {p['stage'] + 1}"
+        note = revise.when(p) if finished else revise.status(p, now, cfg["intervals_days"])
         dot = {"Easy": "🟢", "Medium": "🟡", "Hard": "🔴"}.get(p.get("difficulty"), "⚪")
-        detail = text(f"   {p['topic']} · {note}")
+        detail = text(f"   {note}")  # no topic: working out the method is part of the recall
         detail["annotations"]["color"] = "gray"
         return block("to_do", text(f"{dot} "),
                      text(f"{p['num']}. {p['title']}", f"https://leetcode.com/problems/{slug}/", bold=True),
                      detail, checked=finished)
 
-    queue = [s for s in revise.due_order(problems, now, cfg["intervals_days"])
+    queue = [s for s in revise.queue(problems, now, cfg["intervals_days"], len(set(picked) | set(done_today)))
              if s not in picked and s not in done_today]
     due_count = len(queue) + sum(s not in done_today for s in picked)
     new = [s for s, p in problems.items() if p["solved"] == now and s not in done_today]
@@ -205,8 +211,8 @@ def build(state, cfg, progress_id=None):
     cards = columns(
         [card("❤️", colour + "_background", "Revision health", f"{score}%",
               square * (score // 10) + "⬜" * (10 - score // 10))],
-        [card("🔥", "orange_background", "Streak", f"{revise.streak(state['history'], today)} day(s)",
-              f"Best: {best_streak(d for d, _ in done)}")],
+        [card("🔥", "orange_background", "Streak", f"{revise.streak(state['history'], today, state.get('load'))} day(s)",
+              f"Best: {revise.best_streak((d for d, _ in done), state.get('load'))}")],
         [card("✅", "blue_background", "Solved today", str(len(done_today)), f"Tracked: {len(problems)}")],
         [card("⏳", "purple_background", "Still due", str(due_count),
               "Waiting for review")])
@@ -219,7 +225,7 @@ def build(state, cfg, progress_id=None):
         left += [bar_heading("⏭️ Up next", "gray")] + [task(s) for s in upnext]
 
     right = [bar_heading("🔭 Week ahead", "purple"),
-             forecast(state, cfg, today, due_count), returning(problems, today)]
+             forecast(state, cfg, today, due_count), keeping_up(state, cfg, today), returning(problems, today)]
     right += [bar_heading("📊 Weekly report", "green"), weekly(done, today),
               bar_heading("🏅 Milestones", "yellow"),
               milestone("📚", "blue", "{} revisions", "Every problem you revise counts towards this.",
@@ -228,7 +234,7 @@ def build(state, cfg, progress_id=None):
                         "Problems you recalled 4 times on schedule, so they now wait 30+ days.",
                         sum(p["stage"] >= 4 for p in problems.values()), [1, 5, 10, 25, 50, 100])]
 
-    blocks = [header(cfg, today, progress_id), cards,
+    blocks = [header(cfg, today, progress_id, missed=state.get("missed_on") == now), cards,
               block("divider"), columns(left, right), block("divider")]
     for title, slugs in (("Rest of the queue", rest[:40]),
                          ("Also solved today", [s for s in done_today if s not in picked]),
@@ -238,6 +244,9 @@ def build(state, cfg, progress_id=None):
             total = len(rest) if title == "Rest of the queue" else len(slugs)
             blocks.append(block("toggle", text(f"{title} ({total})", bold=True),
                                 children=[task(s) for s in slugs]))
+    if state.get("unmapped"):
+        blocks.append(block("toggle", text(f"Not matched to LeetCode ({len(state['unmapped'])})", bold=True),
+                            children=[block("paragraph", text(s)) for s in state["unmapped"][:90]]))
     blocks.append(block("toggle", text("Health breakdown", bold=True),
                         children=[panel("\n".join(revise.factor_lines(factors)))]))
     return blocks

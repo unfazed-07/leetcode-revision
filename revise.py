@@ -1,9 +1,11 @@
 """Plan LeetCode revision of problems already solved on NeetCode (spaced repetition)."""
-import argparse, json, subprocess, sys, urllib.request
+import argparse, json, math, subprocess, sys, urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+GRACE_DAYS = 7  # a review later than its gap (and than this) repeats the gap instead of moving up
+ROOT_DATA = "data"  # append-only record of everything the planner has seen
 RETIRED = "9999-12-31"  # due date of a learned Easy problem
 MASTERED_STAGE = 5  # on-time reviews: after 1, 3, 7, 14 and 30 day gaps
 LEVEL_WEIGHT = {"Easy": 1, "Medium": 2, "Hard": 3}  # how much a problem counts in revision health
@@ -31,9 +33,26 @@ def neetcode_solved(repo, tz):
     return solved
 
 
+def neetcode_submissions(repo):
+    """Every submission file NeetCode has synced, oldest first."""
+    log = subprocess.run(
+        ["git", "-C", str(repo), "-c", "core.quotepath=off", "log", "--reverse",
+         "--diff-filter=A", "--name-only", "--format=@%aI"],
+        capture_output=True, text=True, check=True).stdout
+    rows, when_ = [], None
+    for line in log.splitlines():
+        if line.startswith("@"):
+            when_ = line[1:]
+            continue
+        parts = line.split("/")
+        if len(parts) >= 3 and parts[-1].startswith("submission-"):
+            rows.append({"slug": parts[-2], "file": line, "time": when_})
+    return rows
+
+
 def leetcode_recent(username):
     query = ("query($username:String!,$limit:Int){recentAcSubmissionList("
-             "username:$username,limit:$limit){titleSlug timestamp}}")
+             "username:$username,limit:$limit){id titleSlug timestamp}}")
     body = json.dumps({"query": query, "variables": {"username": username, "limit": 20}}).encode()
     req = urllib.request.Request("https://leetcode.com/graphql", body, {
         "Content-Type": "application/json", "User-Agent": "Mozilla/5.0",
@@ -46,12 +65,45 @@ def leetcode_recent(username):
     return subs
 
 
-def update(state, solved, recent, mapping, cfg, today, tz, lookup=None):
+def gap_of(p, gaps):
+    return gaps[min(p["stage"], len(gaps) - 1)]
+
+
+def window_opens(p, gaps):
+    """First day a solve counts as this review: up to a quarter of the gap before it is due."""
+    if p["due"] == RETIRED:
+        return RETIRED
+    return (date.fromisoformat(p["due"]) - timedelta(days=gap_of(p, gaps) // 4)).isoformat()
+
+
+def restore_due_dates(state, gaps):
+    """One-time: undo dates that the old daily cap pushed later."""
+    if state.get("schema") == 2:
+        return
+    for slug, p in state.get("problems", {}).items():
+        if p["due"] == RETIRED:
+            continue
+        if p["stage"] == 0:
+            last = p["solved"]
+        else:
+            done = [r["done"] for r in state.get("reviews", []) if r["slug"] == slug]
+            done = done or [h["date"] for h in state.get("history", []) if h["slug"] == slug]
+            if not done:
+                continue
+            last = p["reviewed"] = max(done)
+        true_due = (date.fromisoformat(last) + timedelta(days=gap_of(p, gaps))).isoformat()
+        p["due"] = min(p["due"], true_due)
+    state["schema"] = 2
+
+
+def update(state, solved, recent, mapping, cfg, today, tz, lookup=None, events=None):
+    gaps = cfg["intervals_days"]
+    restore_due_dates(state, gaps)
     problems = state.setdefault("problems", {})
     history = state.setdefault("history", [])
-    gaps = cfg["intervals_days"]
     since = state.setdefault("health_since", today.isoformat())
     reviews = state.setdefault("reviews", [])
+    events = [] if events is None else events
     unmapped = []
 
     for nc_slug, first in solved.items():
@@ -69,8 +121,8 @@ def update(state, solved, recent, mapping, cfg, today, tz, lookup=None):
         if info["slug"] in problems and info.get("difficulty"):
             problems[info["slug"]]["difficulty"] = info["difficulty"]
 
-    # Only accepted LeetCode submissions count. Solving on or after the due date moves the problem
-    # to a longer gap. Solving early restarts the current gap without lengthening it.
+    # Only accepted LeetCode submissions count. A solve inside the review window moves the problem
+    # on. An earlier one is practice and changes nothing, so extra practice never stalls a problem.
     # A problem first solved on LeetCode is tracked like a new NeetCode solve.
     by_slug = {info["slug"]: info for info in mapping.values()}
     for sub in sorted(recent, key=lambda s: int(s["timestamp"])):
@@ -78,100 +130,125 @@ def update(state, solved, recent, mapping, cfg, today, tz, lookup=None):
         p = problems.get(slug)
         ts = int(sub["timestamp"])
         day = datetime.fromtimestamp(ts, tz).date()
+        now = day.isoformat()
         if not p:
-            info = day.isoformat() >= since and (by_slug.get(slug) or (lookup and lookup(slug)))
+            info = now >= since and (by_slug.get(slug) or (lookup and lookup(slug)))
             if info:
-                problems[slug] = {
+                p = problems[slug] = {
                     "title": info["title"], "num": info["num"], "topic": info["topic"],
-                    "solved": day.isoformat(), "stage": 0, "last_ts": ts, "source": "leetcode",
+                    "solved": now, "stage": 0, "last_ts": ts, "source": "leetcode",
                     "due": (day + timedelta(days=gaps[0])).isoformat()}
                 if info.get("difficulty"):
-                    problems[slug]["difficulty"] = info["difficulty"]
+                    p["difficulty"] = info["difficulty"]
+                events.append({"ts": ts, "date": now, "slug": slug, "kind": "new", "due_after": p["due"]})
             continue
-        if ts <= p["last_ts"] or day.isoformat() < p["solved"]:
-            continue
-        if p.get("source") == "leetcode" and day.isoformat() == p["solved"]:
-            p["last_ts"] = ts  # resubmitting on the first day is not a revision
+        if ts <= p["last_ts"] or now < p["solved"]:
             continue
         p["last_ts"] = ts
-        if day.isoformat() >= p["due"]:
-            if p["due"] >= since:
-                reviews.append({"slug": sub["titleSlug"], "due": p["due"], "done": day.isoformat(),
-                                "stage": p["stage"]})
+        event = {"ts": ts, "date": now, "slug": slug, "kind": "practice",
+                 "stage_before": p["stage"], "due_before": p["due"]}
+        events.append(event)
+        if now == p["solved"] or now < window_opens(p, gaps):
+            continue
+        late = (day - date.fromisoformat(p["due"])).days
+        held = late > max(gap_of(p, gaps), GRACE_DAYS)
+        if p["due"] >= since:
+            reviews.append({"slug": slug, "due": p["due"], "done": now, "stage": p["stage"]})
+        if not held:
             p["stage"] += 1
-        next_due = (day + timedelta(days=gaps[min(p["stage"], len(gaps) - 1)])).isoformat()
-        p["due"] = max(p["due"], next_due)
+        p["reviewed"] = now
+        p["due"] = (day + timedelta(days=gap_of(p, gaps))).isoformat()
         if p.get("difficulty") == "Easy" and p["stage"] >= MASTERED_STAGE:
             p["due"] = RETIRED
-        history.append({"date": day.isoformat(), "slug": sub["titleSlug"]})
+        history.append({"date": now, "slug": slug})
+        event.update(kind="review_held" if held else "review", days_late=late,
+                     stage_after=p["stage"], due_after=p["due"])
 
-    spread(problems, today, cfg["problems_per_day"])
-
-    # "Start here" is fixed once picked, so finishing it does not pull in more.
+    # "Start here" is fixed once picked, so finishing it does not pull in more. Reviews already done
+    # before the first run of the day fill their places.
     now = today.isoformat()
+    per_day = cfg["problems_per_day"]
     plan = state.get("plan", {})
-    picked = plan.get("slugs", []) if plan.get("date") == now else []
-    picked = [s for s in picked if s in problems]
-    order = due_order(problems, now, gaps)
-    if not picked:
-        picked = order[:cfg["problems_per_day"]]
-        # Keep one spot for the oldest backlog, so it still shrinks on busy days.
-        backlog = [s for s in order if days_late(problems[s], now) > 1]
-        if picked and backlog and not set(picked) & set(backlog):
-            picked[-1] = backlog[0]
+    done_now = list(dict.fromkeys(h["slug"] for h in history if h["date"] == now))
+    if plan.get("date") == now:
+        picked = [s for s in plan.get("slugs", []) if s in problems]
     else:
-        picked += [s for s in order if s not in picked][:max(0, cfg["problems_per_day"] - len(picked))]
+        picked = done_now[:per_day]
+    taken = set(picked) | set(done_now)
+    order = queue(problems, now, gaps, len(taken))
+    picked += [s for s in order if s not in taken][:max(0, per_day - len(picked))]
     state["plan"] = {"date": now, "slugs": picked}
     # How much there was to do today, so a day with nothing due is never held against you.
     load = state.setdefault("load", {})
-    done_now = {h["slug"] for h in history if h["date"] == now}
-    load[now] = max(load.get(now, 0), len(done_now | set(order)))
+    load[now] = max(load.get(now, 0), len(set(done_now) | set(order)))
     return unmapped
-
-
-def spread(problems, today, cap):
-    """Keep any future day to `cap` problems by moving extra reviews to the next day.
-
-    First-time reviews never move (new solves are meant to be revised the next day). Problems on
-    longer gaps move first, as a day's delay matters least to them.
-    """
-    days = {}
-    for p in problems.values():
-        if today.isoformat() < p["due"] < RETIRED:
-            days.setdefault(p["due"], []).append(p)
-    day = today + timedelta(days=1)
-    while days:
-        here = days.pop(day.isoformat(), [])
-        here.sort(key=lambda p: (p["stage"] > 0, p["stage"], p["solved"], p["num"]))
-        keep = max(cap, sum(p["stage"] == 0 for p in here))
-        day += timedelta(days=1)
-        for p in here[keep:]:
-            p["due"] = day.isoformat()
-            days.setdefault(p["due"], []).append(p)
 
 
 def days_late(p, now):
     return (date.fromisoformat(now) - date.fromisoformat(p["due"])).days
 
 
-def due_order(problems, now, gaps):
-    """Due problems in the order to solve them.
+def buckets(problems, now, gaps):
+    """Due problems in three groups, each in its own best order.
 
-    First, reviews that can still be done on time (due today or yesterday): yesterday's new
-    solves, then other last chances, then harder ones. After them, the overdue backlog by days late compared with the current gap.
+    new: solved in the last two days and not reviewed yet. Harder first.
+    memory: reviewed before. The ones closest to on time first, as they are the easiest to save.
+    waiting: never reviewed and getting old. Longest waiting first, so none is forgotten for ever.
     """
-    def urgency(slug):
-        p = problems[slug]
-        gap = gaps[min(p["stage"], len(gaps) - 1)]
-        late = days_late(p, now)
-        level = LEVEL_WEIGHT.get(p.get("difficulty"), 2)
-        if late <= 1:
-            # A new solve's last on-time day is its due date, not the day after.
-            fresh = p["stage"] == 0 and late == 0
-            return (0, not fresh, -late, -level, gap, p["solved"], p["num"])
-        return (1, -late / gap, gap, -level, p["solved"], p["num"])
+    level = lambda p: LEVEL_WEIGHT.get(p.get("difficulty"), 2)
+    due = [(s, p) for s, p in problems.items() if p["due"] <= now]
+    new = sorted((days_late(p, now), -level(p), p["num"], s) for s, p in due
+                 if p["stage"] == 0 and days_late(p, now) <= 1)
+    memory = sorted((days_late(p, now) / gap_of(p, gaps), -level(p), p["solved"], p["num"], s)
+                    for s, p in due if p["stage"] > 0)
+    waiting = sorted((p["solved"], -level(p), p["num"], s) for s, p in due
+                     if p["stage"] == 0 and days_late(p, now) > 1)
+    return [[row[-1] for row in group] for group in (new, memory, waiting)]
 
-    return sorted((s for s, p in problems.items() if p["due"] <= now), key=urgency)
+
+def queue(problems, now, gaps, start=0):
+    """Every due problem in solving order: new, memory, waiting, then around again.
+
+    `start` is how many are already done or picked, so the turn carries on from there.
+    Two problems of one topic are kept apart where possible, so the topic never gives away
+    the method.
+    """
+    groups = buckets(problems, now, gaps)
+    mixed, turn = [], start
+    while any(groups):
+        group = groups[turn % 3]
+        if group:
+            mixed.append(group.pop(0))
+        turn += 1
+    order, last = [], None
+    while mixed:
+        pick = next((i for i, s in enumerate(mixed[:3]) if problems[s]["topic"] != last), 0)
+        slug = mixed.pop(pick)
+        order.append(slug)
+        last = problems[slug]["topic"]
+    return order
+
+
+def pace(problems, history, today, days=14):
+    """(new problems a day, reviews a day, reviews a day needed to keep up) over recent days."""
+    if not problems:
+        return 0, 0, 0
+    first = date.fromisoformat(min(p["solved"] for p in problems.values()))
+    window = max(7, min(days, (today - first).days + 1))
+    start = (today - timedelta(days=window - 1)).isoformat()
+    new = sum(p["solved"] >= start for p in problems.values()) / window
+    done = len({(h["date"], h["slug"]) for h in history if h["date"] >= start}) / window
+    # Each problem needs MASTERED_STAGE reviews to reach the long gaps.
+    return round(new, 1), round(done, 1), math.ceil(new * MASTERED_STAGE)
+
+
+def status(p, now, gaps):
+    """Short note beside a problem still to be solved."""
+    note = f"review {p['stage'] + 1}"
+    if p["due"] <= now:
+        late = days_late(p, now)
+        return note + (f" · {late} days late" if late > 1 else "")
+    return note + (" · counts if done today" if now >= window_opens(p, gaps) else " · practice only")
 
 
 def when(p):
@@ -211,13 +288,28 @@ def fill_difficulty(problems, limit=10):
             print(f"No difficulty for {slug}: {error}")
 
 
-def streak(history, today):
-    days = {h["date"] for h in history}
+def streak(history, today, load=None):
+    """Days in a row with a review. A day with nothing due neither counts nor breaks it."""
+    days, load = {h["date"] for h in history}, load or {}
     day = today if today.isoformat() in days else today - timedelta(days=1)
     n = 0
-    while day.isoformat() in days:
-        n, day = n + 1, day - timedelta(days=1)
+    while day.isoformat() in days or load.get(day.isoformat()) == 0:
+        n += day.isoformat() in days
+        day -= timedelta(days=1)
     return n
+
+
+def best_streak(days, load=None):
+    load = load or {}
+    best = run = 0
+    previous = None
+    for day in sorted(map(date.fromisoformat, set(days))):
+        between = [] if previous is None else [previous + timedelta(days=i)
+                                               for i in range(1, (day - previous).days)]
+        joined = previous is not None and all(load.get(d.isoformat()) == 0 for d in between)
+        run = run + 1 if joined else 1
+        best, previous = max(best, run), day
+    return best
 
 
 def colour_of(score):
@@ -317,21 +409,23 @@ def render(state, unmapped, cfg, today):
     problems, picked, now = state["problems"], state["plan"]["slugs"], today.isoformat()
     done = list(dict.fromkeys(h["slug"] for h in state["history"] if h["date"] == now))
 
+    gaps = cfg["intervals_days"]
+
     def item(slug):
         p = problems[slug]
         finished = slug in done
-        note = when(p) if finished else f"review {p['stage'] + 1}"
+        note = when(p) if finished else status(p, now, gaps)
         return (f"- [{'x' if finished else ' '}] [{p['num']}. {p['title']}]"
-                f"(https://leetcode.com/problems/{slug}/) · {p['topic']} · {note}")
+                f"(https://leetcode.com/problems/{slug}/) · {note}")
 
-    due = [s for s in due_order(problems, now, cfg["intervals_days"]) if s not in picked and s not in done]
+    due = [s for s in queue(problems, now, gaps, len(set(picked) | set(done))) if s not in picked and s not in done]
     new = [s for s, p in problems.items() if p["solved"] == now and s not in done]
     ahead = sorted((s for s, p in problems.items()
                     if RETIRED > p["due"] > now and p["solved"] < now and s not in done and s not in picked),
                    key=lambda s: (problems[s]["due"], problems[s]["num"]))[:5]
     lines = [f"# Revise on LeetCode: {today:%d %b %Y}", "",
              f"Solved today: {len(done)} · Still due: {len(due) + sum(s not in done for s in picked)}"
-             f" · Streak: {streak(state['history'], today)} day(s) · Tracked: {len(problems)}"]
+             f" · Streak: {streak(state['history'], today, state.get('load'))} day(s) · Tracked: {len(problems)}"]
     lines += [""] + health_lines(state, today, cfg)
     sections = [("Start here", picked),
                 ("Then continue in this order", due[:40]),
@@ -352,6 +446,47 @@ def render(state, unmapped, cfg, today):
     return "\n".join(lines) + "\n"
 
 
+def append_log(path, rows, key):
+    """Add the rows whose key is not in the file yet."""
+    seen = set()
+    if path.exists():
+        seen = {json.loads(line)[key] for line in path.read_text().splitlines() if line}
+    fresh = [r for r in rows if r[key] not in seen]
+    if fresh:
+        with path.open("a") as f:
+            f.writelines(json.dumps(r) + "\n" for r in fresh)
+
+
+def record(folder, state, recent, synced, events, cfg, today, tz):
+    """Keep every submission, every schedule change and one summary row per day."""
+    folder.mkdir(exist_ok=True)
+    subs = [{"id": str(r.get("id") or f"{r['titleSlug']}-{r['timestamp']}"), "slug": r["titleSlug"],
+             "time": datetime.fromtimestamp(int(r["timestamp"]), tz).isoformat()}
+            for r in sorted(recent, key=lambda r: int(r["timestamp"]))]
+    append_log(folder / "leetcode_submissions.jsonl", subs, "id")
+    append_log(folder / "neetcode_submissions.jsonl", synced, "file")
+    append_log(folder / "events.jsonl", [dict(e, key=f"{e['slug']}-{e['ts']}") for e in events], "key")
+
+    now = today.isoformat()
+    path = folder / "daily.jsonl"
+    rows = [json.loads(l) for l in path.read_text().splitlines() if l] if path.exists() else []
+    score, factors = health(state, today, cfg)
+    rows = [r for r in rows if r["date"] != now] + [{
+        "date": now, "start_here": state["plan"]["slugs"],
+        "done": list(dict.fromkeys(h["slug"] for h in state["history"] if h["date"] == now)),
+        "due": [s for s, p in state["problems"].items() if p["due"] <= now],
+        "health": score, "factors": {n: v for n, _, v in factors}}]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def missed_some(path, recent):
+    """True if all 20 visible submissions are unseen, so older ones may have scrolled away."""
+    if len(recent) < 20 or not path.exists():
+        return False
+    seen = {json.loads(l)["id"] for l in path.read_text().splitlines() if l}
+    return bool(seen) and not any(str(r.get("id")) in seen for r in recent)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--neetcode", required=True, help="path to your NeetCode sync repo")
@@ -369,10 +504,15 @@ def main():
     solved = neetcode_solved(a.neetcode, tz)
     recent = json.loads(Path(a.recent).read_text()) if a.recent else leetcode_recent(cfg["leetcode_username"])
 
+    events = []
     unmapped = update(state, solved, recent, load(ROOT / "mapping.json", {}), cfg, today, tz,
-                      None if a.recent else leetcode_question)
+                      None if a.recent else leetcode_question, events)
+    state["unmapped"] = sorted(unmapped)
+    if missed_some(out / ROOT_DATA / "leetcode_submissions.jsonl", recent):
+        state["missed_on"] = today.isoformat()
     if not a.recent:
         fill_difficulty(state["problems"])
+    record(out / ROOT_DATA, state, recent, neetcode_submissions(a.neetcode), events, cfg, today, tz)
     (out / "progress.json").write_text(json.dumps(state, indent=1) + "\n")
     (out / "TODAY.md").write_text(render(state, unmapped, cfg, today))
     print(f"{len(state['problems'])} tracked, {len(state['plan']['slugs'])} on today's list")
