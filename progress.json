@@ -264,10 +264,12 @@
    "num": 39,
    "topic": "Backtracking",
    "solved": "2026-12-31",
-   "stage": 0,
-   "due": "2027-01-01",
-   "last_ts": 0,
-   "difficulty": "Medium"
+   "stage": 1,
+   "due": "2027-01-05",
+   "last_ts": 1798824224,
+   "difficulty": "Medium",
+   "reviewed": "2027-01-01",
+   "gap": 4
   },
   "majority-element": {
    "title": "Majority Element",
@@ -382,6 +384,10 @@
   {
    "date": "2027-01-01",
    "slug": "subsets"
+  },
+  {
+   "date": "2027-01-01",
+   "slug": "combination-sum"
   }
  ],
  "plan": {
@@ -440,6 +446,12 @@
   },
   {
    "slug": "subsets",
+   "due": "2027-01-01",
+   "done": "2027-01-01",
+   "stage": 0
+  },
+  {
+   "slug": "combination-sum",
    "due": "2027-01-01",
    "done": "2027-01-01",
    "stage": 0

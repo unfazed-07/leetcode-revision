@@ -1,22 +1,22 @@
 # Revise on LeetCode: 01 Jan 2027
 
-Solved today: 1 · Still due: 8 · Streak: 3 day(s) · Tracked: 29
+Solved today: 2 · Still due: 7 · Streak: 3 day(s) · Tracked: 29
 
 ## Revision health
 
-🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜⬜ 70%
+🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜⬜ 73%
 
 ```
-Backlog             30%  ████████░░  80%
-Follow-through      25%  ██████░░░░  69%
-Consistency         20%  ███░░░░░░░  31%
+Backlog             30%  ████████░░  82%
+Follow-through      25%  ███████░░░  73%
+Consistency         20%  ███░░░░░░░  34%
 New-problem pickup  15%  ██████████ 100%
-Memory depth        10%  ███████░░░  71%
+Memory depth        10%  ███████░░░  76%
 ```
 
 ## Start here
 
-- [ ] [39. Combination Sum](https://leetcode.com/problems/combination-sum/) · review 1
+- [x] [39. Combination Sum](https://leetcode.com/problems/combination-sum/) · next on 05 Jan
 - [x] [78. Subsets](https://leetcode.com/problems/subsets/) · next on 05 Jan
 - [ ] [121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) · review 1 · 3 days late
 - [ ] [21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/) · review 1 · 2 days late
@@ -49,7 +49,7 @@ Memory depth        10%  ███████░░░  71%
 | Sat 02 Jan | 10 |
 | Sun 03 Jan | 8 |
 | Mon 04 Jan | 0 |
-| Tue 05 Jan | 1 |
+| Tue 05 Jan | 2 |
 | Wed 06 Jan | 0 |
 | Thu 07 Jan | 0 |
 | Fri 08 Jan | 0 |
